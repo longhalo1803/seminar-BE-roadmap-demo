@@ -1,0 +1,270 @@
+name: CI/CD
+
+on:
+  push:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  verify:
+    name: Verify (Lint, Unit, Build, Migrate, E2E)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: taskflow
+          POSTGRES_PASSWORD: ci_postgres_password
+          POSTGRES_DB: taskflow_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U taskflow -d taskflow_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      APP_PORT: 3000
+      DATABASE_HOST: localhost
+      DATABASE_PORT: 5432
+      DATABASE_USERNAME: taskflow
+      DATABASE_PASSWORD: ci_postgres_password
+      DATABASE_NAME: taskflow_test
+      DATABASE_URL: postgresql://taskflow:ci_postgres_password@localhost:5432/taskflow_test?schema=public
+      DB_LOG_QUERIES: 'false'
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+      JWT_ACCESS_SECRET: ci_access_secret_minimum_32_characters_long
+      JWT_ACCESS_EXPIRES_IN: 15m
+      JWT_REFRESH_SECRET: ci_refresh_secret_minimum_32_characters_long
+      JWT_REFRESH_EXPIRES_IN: 7d
+      EXPORT_DIR: ./exports
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm exec prisma generate
+
+      - name: Run linter
+        run: pnpm run lint
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Build application
+        run: pnpm run build
+
+      - name: Apply database migrations
+        run: pnpm exec prisma migrate deploy
+
+      - name: Run E2E tests
+        run: pnpm run test:e2e
+
+  publish:
+    name: Publish Docker Image to GHCR
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve lowercase GHCR image metadata
+        id: meta
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.IMAGE }}:latest
+            ${{ steps.meta.outputs.IMAGE }}:sha-${{ steps.meta.outputs.SHORT_SHA }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to Production VPS
+    needs: publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Check VPS deployment secrets
+        id: check_vps
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          if [ -z "$VPS_HOST" ]; then
+            echo "::notice::VPS_HOST secret is not configured — skipping VPS deploy so initial push succeeds cleanly."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "::error::VPS_HOST is configured, but VPS_USER or VPS_SSH_KEY secret is missing."
+            exit 1
+          fi
+
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        if: steps.check_vps.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Configure SSH client
+        if: steps.check_vps.outputs.configured == 'true'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          PORT="${VPS_PORT:-22}"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -T 10 -p "$PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+
+      - name: Transfer Compose and Caddy configs to VPS
+        if: steps.check_vps.outputs.configured == 'true'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR }}
+        run: |
+          PORT="${VPS_PORT:-22}"
+          APP_DIR="${VPS_APP_DIR:-/opt/taskflow}"
+          SSH_OPTS=(-i ~/.ssh/deploy_key -p "$PORT" -o StrictHostKeyChecking=accept-new)
+          SCP_OPTS=(-i ~/.ssh/deploy_key -P "$PORT" -o StrictHostKeyChecking=accept-new)
+
+          ssh "${SSH_OPTS[@]}" "${VPS_USER}@${VPS_HOST}" "mkdir -p $(printf '%q' "${APP_DIR}/deploy")"
+          scp "${SCP_OPTS[@]}" docker-compose.yml docker-compose.prod.yml "${VPS_USER}@${VPS_HOST}:${APP_DIR}/"
+          scp "${SCP_OPTS[@]}" deploy/Caddyfile "${VPS_USER}@${VPS_HOST}:${APP_DIR}/deploy/Caddyfile"
+
+      - name: Deploy containers on VPS and verify health
+        if: steps.check_vps.outputs.configured == 'true'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR }}
+          GHCR_ACTOR: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PORT="${VPS_PORT:-22}"
+          APP_DIR="${VPS_APP_DIR:-/opt/taskflow}"
+          GHCR_IMAGE="${GITHUB_REPOSITORY,,}"
+          IMAGE_TAG="sha-${GITHUB_SHA::7}"
+          SSH_OPTS=(-i ~/.ssh/deploy_key -p "$PORT" -o StrictHostKeyChecking=accept-new)
+
+          printf '%s\n' "$GHCR_TOKEN" | ssh "${SSH_OPTS[@]}" "${VPS_USER}@${VPS_HOST}" \
+            docker login ghcr.io -u "$(printf '%q' "$GHCR_ACTOR")" --password-stdin
+
+          ssh "${SSH_OPTS[@]}" "${VPS_USER}@${VPS_HOST}" \
+            bash -s -- $(printf '%q %q %q' "$APP_DIR" "$GHCR_IMAGE" "$IMAGE_TAG") <<'REMOTE_EOF'
+          set -euo pipefail
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+
+          APP_DIR="$1"
+          export GHCR_IMAGE="$2"
+          export IMAGE_TAG="$3"
+
+          cd "$APP_DIR"
+          if [ ! -f .env ]; then
+            echo "::error::Missing ${APP_DIR}/.env on VPS. Create .env before deploying."
+            exit 1
+          fi
+
+          mkdir -p exports
+          chown -R 1000:1000 exports || true
+
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml pull api worker
+          if ! docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-build --remove-orphans; then
+            echo "::error::Docker Compose startup/healthcheck failed."
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml ps || true
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml logs --tail=50 api worker caddy || true
+            exit 1
+          fi
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
+
+          for i in $(seq 1 30); do
+            if docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T api \
+              node -e "fetch('http://127.0.0.1:' + (process.env.APP_PORT || 3000) + '/api/v1/health').then(async (r) => { const body = await r.text(); if (!r.ok) process.exit(1); console.log(body); }).catch(() => process.exit(1))"; then
+              echo "Healthcheck passed on attempt ${i}."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "::error::API healthcheck failed after 60s."
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml logs --tail=50 api worker || true
+          exit 1
+          REMOTE_EOF
+
+      - name: Clean up SSH key
+        if: always() && steps.check_vps.outputs.configured == 'true'
+        run: rm -f ~/.ssh/deploy_key

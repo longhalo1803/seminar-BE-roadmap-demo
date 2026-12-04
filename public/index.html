@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Trung tâm điều hướng 21 trang Slide chính, 13 trang Slide Nâng cao, 7 bài Live Demo 6 bước Request Lifecycle và Swagger UI cho TaskFlow API." />
+  <title>TaskFlow API: Slide &amp; Demo Backend trực quan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="top-head">
+      <h1>TaskFlow API: Backend Roadmap &amp; Live Demo</h1>
+      <p>
+        Đi từ bản chất lý thuyết qua 21 trang Slide chính &amp; 13 trang Slide Nâng cao (Phần 01 Database &amp; Phần 02 Backend API Architecture), sau đó chuyển sang 7 bài Live Demo bám sát đúng thứ tự từng chương trên hệ thống thật.
+      </p>
+    </header>
+
+    <section class="dest-grid" aria-label="Lối vào chính">
+      <article class="dest">
+        <h2>Bước 1: Xem Slide (21 trang)</h2>
+        <p>
+          Trình bày ngắn gọn bản chất từng khái niệm (Thiết kế bảng, Index, EXPLAIN, ACID, Validate/Filter, Auth/RBAC, 4 loại Pagination, Redis Cache, BullMQ &amp; 4 Lỗi BE Thường Gặp) kèm nút mở thẳng bài Demo tương ứng.
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a class="btn btn-primary" href="/slides.html">Mở Slide chính</a>
+          <a class="btn" href="/slides-advanced.html">Slide Nâng cao (13 trang)</a>
+        </div>
+      </article>
+
+      <article class="dest">
+        <h2>Bước 2: Live Demo Split-Screen (2 nhóm)</h2>
+        <p>
+          Tách 2 nhóm rõ ràng: Nhóm Chuẩn API (01–04) và Nhóm Lỗi BE (05–07) — mặc định hiển thị Mini-Slide minh họa Sai vs Đúng, khi chạy sẽ đổi sang luồng Request (Client + 5 bước API) kèm log chạy lần lượt, bấm sang kịch bản/bài mới tự hoàn trả Mini-Slide.
+        </p>
+        <div>
+          <a class="btn btn-primary" href="/demo.html">Mở Demo trực quan</a>
+        </div>
+      </article>
+
+      <article class="dest">
+        <h2>Bước 3: Kiểm thử trên Swagger UI</h2>
+        <p>
+          Xem đầy đủ OpenAPI spec của toàn bộ endpoint, kiểm tra schema validation và gửi request thủ công trực tiếp tới API server đang chạy trên Docker.
+        </p>
+        <div>
+          <a class="btn" href="/docs">Mở Swagger UI</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="metrics-bar" aria-label="4 kết quả đo thực tế trên hệ thống Demo">
+      <div class="metric-item">
+        <span class="metric-val">602x</span>
+        <span class="metric-label">Nhanh hơn nhờ Composite Index trên 500k dòng (27.716ms xuống 0.046ms)</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-val">55x</span>
+        <span class="metric-label">Nhanh hơn nhờ Redis Cache-Aside trên 150k tasks (26.44ms xuống 0.48ms)</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-val">18x</span>
+        <span class="metric-label">Nhanh hơn khi dùng Keyset Cursor thay Offset trang 2.000 (32.13ms xuống 1.76ms)</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-val">6.02ms</span>
+        <span class="metric-label">API trả ngay 202 Accepted khi đẩy job Export CSV sang BullMQ Worker</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

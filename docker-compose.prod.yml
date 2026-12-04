@@ -1,0 +1,27 @@
+services:
+  api:
+    image: ghcr.io/${GHCR_IMAGE:?GHCR_IMAGE is required}:${IMAGE_TAG:-latest}
+
+  worker:
+    image: ghcr.io/${GHCR_IMAGE:?GHCR_IMAGE is required}:${IMAGE_TAG:-latest}
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: taskmanager-caddy
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN is required}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:

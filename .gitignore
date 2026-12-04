@@ -1,0 +1,35 @@
+# Compiled output & build cache
+dist/
+build/
+node_modules/
+*.tsbuildinfo
+
+# Environment (chỉ giữ lại .env.example)
+.env
+.env.*
+!.env.example
+
+# Generated CSV exports (giữ lại exports/.gitkeep)
+exports/*.csv
+exports/.tmp-*.csv
+
+# Logs & temporary files
+logs/
+*.log
+tmp/
+.cache/
+
+# IDE & OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Superpowers local tracking
+.superpowers/
+docs/superpowers/
+
+# Coverage
+coverage/

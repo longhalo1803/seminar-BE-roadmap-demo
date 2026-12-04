@@ -1,0 +1,93 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: taskmanager-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DATABASE_USERNAME:?DATABASE_USERNAME is required}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}
+      POSTGRES_DB: ${DATABASE_NAME:?DATABASE_NAME is required}
+    ports:
+      - '127.0.0.1:${DATABASE_PORT:?DATABASE_PORT is required}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: taskmanager-redis
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    command: ['sh', '-c', 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    ports:
+      - '127.0.0.1:${REDIS_PORT:?REDIS_PORT is required}:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      target: runner
+      dockerfile: Dockerfile
+    container_name: taskmanager-api
+    restart: unless-stopped
+    command: sh -c "./node_modules/.bin/prisma migrate deploy && node dist/main"
+    ports:
+      - '127.0.0.1:${APP_PORT:?APP_PORT is required}:${APP_PORT:?APP_PORT is required}'
+    environment:
+      NODE_ENV: production
+      DATABASE_HOST: postgres
+      DATABASE_URL: postgresql://${DATABASE_USERNAME:?DATABASE_USERNAME is required}:${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}@postgres:5432/${DATABASE_NAME:?DATABASE_NAME is required}?schema=public
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+      EXPORT_DIR: /app/exports
+    volumes:
+      - ./exports:/app/exports
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      target: runner
+      dockerfile: Dockerfile
+    container_name: taskmanager-worker
+    restart: unless-stopped
+    command: node dist/worker
+    environment:
+      NODE_ENV: production
+      DATABASE_HOST: postgres
+      DATABASE_URL: postgresql://${DATABASE_USERNAME:?DATABASE_USERNAME is required}:${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}@postgres:5432/${DATABASE_NAME:?DATABASE_NAME is required}?schema=public
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+      EXPORT_DIR: /app/exports
+    volumes:
+      - ./exports:/app/exports
+    env_file:
+      - .env
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:

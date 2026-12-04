@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="21 slides Seminar Backend Roadmap: Cơ sở dữ liệu (Normalization vs Denormalization, Thiết kế bảng, Index + EXPLAIN, Transaction &amp; ACID) và Kiến trúc Backend API." />
+  <title>Backend Roadmap — Database &amp; API Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===========================================
+       MANDATORY FIXED 16:9 STAGE (viewport-base.css)
+       =========================================== */
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--stage-bg, #000);
+    }
+
+    .deck-viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: var(--stage-bg, #000);
+    }
+
+    .deck-stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      transform-origin: 0 0;
+      background: var(--slide-bg, #fff);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      display: block;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      background: var(--slide-bg, #fff);
+    }
+
+    .slide.active,
+    .slide.visible {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 1;
+    }
+
+    img,
+    video,
+    canvas,
+    svg {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .deck-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      z-index: 1000;
+    }
+
+    @media print {
+      html,
+      body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+      }
+
+      .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+      }
+
+      .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+      }
+
+      .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+
+      .deck-controls,
+      .edit-hotzone,
+      .edit-toggle {
+        display: none !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+      }
+    }
+
+    /* ===========================================
+       SWISS MODERN DESIGN TOKENS & TYPOGRAPHY
+       =========================================== */
+    :root {
+      --stage-bg: #111111;
+      --slide-bg: #FFFFFF;
+      --ink: #111111;
+      --ink-muted: #4A4A4A;
+      --rule: #DFDFDD;
+      --surface: #F6F6F4;
+      --accent: #E63900;
+      --ok: #0F766E;
+      --ok-bg: #CCFBF1;
+      --err: #B91C1C;
+      --err-bg: #FEE2E2;
+      --warn: #92400E;
+      --warn-bg: #FEF3C7;
+      --font-display: 'Archivo', sans-serif;
+      --font-body: 'Nunito', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ===========================================
+       SLIDE CHROME & GRID SCAFFOLD (1920x1080)
+       =========================================== */
+    .slide-swiss {
+      background-color: var(--slide-bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      padding: 46px 86px 70px 86px;
+      display: grid;
+      grid-template-rows: 50px minmax(0, 1fr) 44px;
+      background-image:
+        linear-gradient(to right, rgba(17, 17, 17, 0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 17, 17, 0.032) 1px, transparent 1px);
+      background-size: 96px 96px;
+    }
+
+    .slide-swiss.is-dark {
+      background-color: #111111;
+      color: #FFFFFF;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 96px 96px;
+    }
+
+    .chrome-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .is-dark .chrome-top {
+      border-bottom-color: #333333;
+      color: #E5E5E5;
+    }
+
+    .chrome-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .chrome-dot {
+      width: 12px;
+      height: 12px;
+      background: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .chrome-dot.is-ok {
+      background: var(--ok);
+    }
+    .page-num {
+      color: var(--ink-muted);
+    }
+    .is-dark .page-num {
+      color: #A3A3A3;
+    }
+
+    .chrome-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--rule);
+      padding-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 17px;
+      color: var(--ink-muted);
+    }
+    .is-dark .chrome-bottom {
+      border-top-color: #2A2A2A;
+      color: #A3A3A3;
+    }
+
+    /* ===========================================
+       MAIN CONTENT LAYOUT UTILITIES
+       =========================================== */
+    .slide-main {
+      padding: 20px 0 16px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .slide-header {
+      margin-bottom: 18px;
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: 52px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--accent);
+    }
+    .is-dark .slide-title {
+      color: #FFFFFF;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 44px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .two-col-wide-right {
+      display: grid;
+      grid-template-columns: 0.82fr 1.18fr;
+      gap: 44px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .two-col-wide-left {
+      display: grid;
+      grid-template-columns: 1.16fr 0.84fr;
+      gap: 44px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .four-col {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 28px;
+      flex: 1;
+    }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 10px;
+      min-height: 0;
+    }
+    .panel-clean {
+      background: #FFFFFF;
+      border: 1.5px solid var(--rule);
+      padding: 20px 26px;
+    }
+    .panel-accent {
+      border-left: 8px solid var(--accent);
+    }
+    .panel-ok {
+      background: #F0FDFA;
+      border: 1.5px solid var(--ok);
+      border-left: 8px solid var(--ok);
+    }
+    .panel-err {
+      background: #FEF2F2;
+      border: 1.5px solid var(--err);
+      border-left: 8px solid var(--err);
+    }
+    .panel-warn {
+      background: var(--warn-bg);
+      border: 1.5px solid #D97706;
+      border-left: 8px solid #D97706;
+    }
+
+    .panel-label {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .panel-ok .panel-label { color: var(--ok); }
+    .panel-err .panel-label { color: var(--err); }
+    .panel-warn .panel-label { color: var(--warn); }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .bullet-list li {
+      font-size: 24px;
+      line-height: 1.4;
+      color: var(--ink);
+      padding-left: 24px;
+      position: relative;
+    }
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 12px;
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+    }
+    .bullet-list strong {
+      font-weight: 700;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: rgba(17, 17, 17, 0.06);
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+
+    /* Compact Swiss Table */
+    .swiss-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 19.5px;
+    }
+    .swiss-table th {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: 11px 14px;
+      background: #111111;
+      color: #FFFFFF;
+      border: 1px solid #111111;
+    }
+    .swiss-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink);
+      vertical-align: top;
+      line-height: 1.3;
+    }
+    .swiss-table tr:nth-child(even) td {
+      background: var(--surface);
+    }
+    .swiss-table.is-roomy th,
+    .swiss-table.is-roomy td {
+      padding: 20px 18px;
+    }
+
+    /* Diagram Frame */
+    .diagram-frame {
+      background: #FFFFFF;
+      border: 1.5px solid var(--ink);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ===========================================
+       SLIDE 01 COVER SPECIFIC
+       =========================================== */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 80px;
+      align-items: center;
+      height: 100%;
+    }
+    .hero-left {
+      padding-left: 40px;
+      border-left: 10px solid var(--accent);
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: 130px;
+      font-weight: 900;
+      line-height: 0.96;
+      letter-spacing: -0.035em;
+      margin-bottom: 28px;
+      color: var(--ink);
+    }
+    .hero-subtitle {
+      font-size: 34px;
+      font-weight: 600;
+      line-height: 1.38;
+      color: var(--ink-muted);
+      max-width: 760px;
+    }
+    .toc-stack {
+      display: flex;
+      flex-direction: column;
+      border-top: 2px solid var(--ink);
+    }
+    .toc-row {
+      display: grid;
+      grid-template-columns: 96px 1fr 48px;
+      gap: 24px;
+      align-items: center;
+      padding: 36px 24px;
+      border-bottom: 1px solid var(--rule);
+      background: rgba(255, 255, 255, 0.92);
+    }
+    .toc-row:last-child {
+      border-bottom: 2px solid var(--ink);
+    }
+    .toc-num {
+      font-family: var(--font-display);
+      font-size: 54px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--accent);
+    }
+    .toc-label {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .toc-meta {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      color: var(--ink-muted);
+    }
+
+    /* ===========================================
+       SECTION DIVIDER SLIDES (03 & 09)
+       =========================================== */
+    .divider-layout {
+      display: grid;
+      grid-template-columns: 0.42fr 0.58fr;
+      gap: 64px;
+      align-items: center;
+      height: 100%;
+    }
+    .divider-num {
+      font-family: var(--font-display);
+      font-size: 240px;
+      font-weight: 900;
+      line-height: 0.85;
+      color: var(--accent);
+      letter-spacing: -0.05em;
+    }
+    .divider-sub {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      color: #A3A3A3;
+      margin-top: 18px;
+      letter-spacing: 0.06em;
+    }
+    .divider-heading {
+      font-family: var(--font-display);
+      font-size: 76px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: #FFFFFF;
+      margin-bottom: 28px;
+    }
+    .divider-items {
+      border-top: 2px solid #333333;
+      display: flex;
+      flex-direction: column;
+    }
+    .divider-item {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      padding: 20px 0;
+      border-bottom: 1px solid #2A2A2A;
+      font-size: 27px;
+      color: #E5E5E5;
+      align-items: center;
+    }
+    .divider-item span:first-child {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 20px;
+    }
+    .divider-group-label {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-top: 18px;
+      margin-bottom: 6px;
+    }
+    .divider-group-label.is-ok {
+      color: #2DD4BF;
+      margin-top: 22px;
+    }
+    .divider-item.is-compact {
+      grid-template-columns: 64px 1fr;
+      padding: 13px 0;
+      font-size: 23px;
+    }
+
+    /* ===========================================
+       SLIDE 23 CLOSING & Q&A
+       =========================================== */
+    .qa-left {
+      padding-left: 44px;
+      border-left: 12px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .closing-kicker {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .closing-title {
+      font-family: var(--font-display);
+      font-size: 136px;
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      color: #FFFFFF;
+      margin-bottom: 24px;
+    }
+    .closing-sub {
+      font-size: 34px;
+      font-weight: 600;
+      color: #E5E5E5;
+      margin-bottom: 18px;
+    }
+    .closing-meta {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      color: #A3A3A3;
+      letter-spacing: 0.04em;
+    }
+
+    /* ===========================================
+       ICONS, TECH LOGOS & COMPACT INDEX TABLE
+       =========================================== */
+    .ic {
+      display: inline-block;
+      vertical-align: -0.15em;
+      flex-shrink: 0;
+    }
+    .title-with-icon {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .title-badge {
+      width: 58px;
+      height: 58px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+    .panel-head-ic {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tech-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .tech-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border: 1.5px solid var(--ink);
+      background: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .is-dark .tech-pill {
+      background: #1A1A1A;
+      border-color: #333333;
+      color: #E5E5E5;
+    }
+    .swiss-table.is-compact {
+      font-size: 18px;
+    }
+    .swiss-table.is-compact th {
+      padding: 11px 14px;
+      font-size: 15px;
+    }
+    .swiss-table.is-compact td {
+      padding: 10px 14px;
+      line-height: 1.32;
+    }
+    .index-type-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    /* Direct Live Demo Deep-Link Pills */
+    .demo-link-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .demo-pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border: 1.5px solid var(--ink);
+      background: #111111;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .demo-pill-link:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .demo-pill-link.is-err {
+      background: var(--err);
+      border-color: var(--err);
+    }
+    .demo-pill-link.is-err:hover {
+      background: #991B1B;
+      border-color: #991B1B;
+    }
+    .demo-pill-link.is-ok {
+      background: var(--ok);
+      border-color: var(--ok);
+    }
+    .demo-pill-link.is-ok:hover {
+      background: #115E59;
+      border-color: #115E59;
+    }
+    .demo-pill-link.is-ghost {
+      background: #FFFFFF;
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+    .demo-pill-link.is-ghost:hover {
+      background: var(--surface);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .demo-pill-static {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border: 1.5px dashed #0284C7;
+      background: #F0F9FF;
+      color: #0369A1;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* ===========================================
+       ENTRANCE ANIMATIONS
+       =========================================== */
+    @keyframes riseIn {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .slide.visible .reveal {
+      animation: riseIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .slide.visible .d1 { animation-delay: 0.05s; }
+    .slide.visible .d2 { animation-delay: 0.13s; }
+    .slide.visible .d3 { animation-delay: 0.21s; }
+    .slide.visible .d4 { animation-delay: 0.29s; }
+
+    /* ===========================================
+       EXTERNAL CONTROLS & INLINE EDITING CHROME
+       =========================================== */
+    .deck-controls {
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(17, 17, 17, 0.92);
+      color: #FFFFFF;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+    }
+    .ctrl-btn {
+      background: transparent;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    @media (max-width: 640px) {
+      .deck-controls {
+        max-width: calc(100vw - 16px);
+        gap: 4px;
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+      .ctrl-progress {
+        display: none;
+      }
+      .ctrl-btn {
+        padding: 3px 6px;
+        font-size: 9.5px;
+      }
+    }
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .ctrl-btn.is-accent {
+      background: #E63900;
+      border-color: #E63900;
+    }
+    .ctrl-btn.is-accent:hover {
+      background: #CC3300;
+    }
+    .ctrl-counter {
+      min-width: 68px;
+      text-align: center;
+      color: #E5E5E5;
+      font-weight: 700;
+    }
+    .ctrl-progress {
+      width: 110px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .ctrl-progress-bar {
+      height: 100%;
+      width: 5%;
+      background: #E63900;
+      transition: width 0.2s ease;
+    }
+
+    /* Inline edit hotzone + toggle */
+    .edit-hotzone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 84px;
+      height: 84px;
+      z-index: 10000;
+      cursor: pointer;
+    }
+    .edit-toggle {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 10001;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      background: #111111;
+      color: #FFFFFF;
+      border: 1px solid #333333;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+    .edit-toggle.show,
+    .edit-toggle.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .edit-toggle.active {
+      background: #E63900;
+      border-color: #E63900;
+    }
+    body.is-editing [data-editable]:hover {
+      outline: 2px dashed #E63900;
+      outline-offset: 4px;
+    }
+    body.is-editing [data-editable]:focus {
+      outline: 2px solid #E63900;
+      outline-offset: 4px;
+      background: rgba(230, 57, 0, 0.04);
+    }
+  </style>
+</head>
+<body>
+  <!-- INLINE SVG SYMBOL SPRITE: TECH LOGOS & CONCEPT ICONS -->
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <!-- TECH LOGOS (32x32) -->
+      <symbol id="logo-postgres" viewBox="0 0 32 32">
+        <ellipse cx="16" cy="8.5" rx="11" ry="4.5" fill="#336791" stroke="#1E3A5F" stroke-width="1.2" />
+        <path d="M5 8.5v15c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5v-15" fill="#4A86B8" stroke="#1E3A5F" stroke-width="1.2" />
+        <ellipse cx="16" cy="8.5" rx="11" ry="4.5" fill="#69A3D2" stroke="#1E3A5F" stroke-width="1.2" />
+        <path d="M5 14c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5" fill="none" stroke="#E0F2FE" stroke-width="1.4" />
+        <path d="M5 19.5c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5" fill="none" stroke="#E0F2FE" stroke-width="1.4" />
+        <circle cx="23.5" cy="23.5" r="5.5" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.2" />
+        <text x="23.5" y="25.5" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="700">PG</text>
+      </symbol>
+
+      <symbol id="logo-redis" viewBox="0 0 32 32">
+        <polygon points="16,28 3,22 16,16 29,22" fill="#881313" />
+        <polygon points="16,23 3,17 16,11 29,17" fill="#B91C1C" />
+        <polygon points="16,18 3,12 16,6 29,12" fill="#DC382D" />
+        <polygon points="16,15 8,11.2 16,7.5 24,11.2" fill="#EF4444" />
+        <polygon points="16,8.2 17.3,10.2 19.8,10.5 17.8,11.8 18.4,13.8 16,12.7 13.6,13.8 14.2,11.8 12.2,10.5 14.7,10.2" fill="#FFFFFF" />
+        <ellipse cx="10" cy="12" rx="2.1" ry="1.1" fill="#FFFFFF" />
+        <polygon points="21,10.8 24.5,12 21,13.2" fill="#FFFFFF" />
+      </symbol>
+
+      <symbol id="logo-docker" viewBox="0 0 32 32">
+        <rect x="7" y="13" width="3.8" height="3.4" fill="#2496ED" rx="0.4" />
+        <rect x="11.5" y="13" width="3.8" height="3.4" fill="#2496ED" rx="0.4" />
+        <rect x="16" y="13" width="3.8" height="3.4" fill="#2496ED" rx="0.4" />
+        <rect x="11.5" y="9" width="3.8" height="3.4" fill="#38BDF8" rx="0.4" />
+        <rect x="16" y="9" width="3.8" height="3.4" fill="#38BDF8" rx="0.4" />
+        <rect x="16" y="5" width="3.8" height="3.4" fill="#2496ED" rx="0.4" />
+        <path d="M3 17.8h21.5c1.8 0 3.3-.9 4-2.2.8.5 1.8.4 2.4-.2-.4 1.8-1.5 3.1-3.1 3.7C26.5 24.2 21.5 27 14.5 27 7.8 27 3.4 23.2 3 17.8z" fill="#2496ED" />
+        <circle cx="9.5" cy="21" r="1.2" fill="#FFFFFF" />
+        <path d="M2 27.5c4 1 8 1 12 0s8-1 12 0" fill="none" stroke="#0284C7" stroke-width="1.4" stroke-linecap="round" />
+      </symbol>
+
+      <symbol id="logo-nestjs" viewBox="0 0 24 24">
+        <path fill="#E0234E" d="M14.131.047c-.173 0-.334.037-.483.087.316.21.49.49.576.806.007.043.019.074.025.117a.681.681 0 0 1 .013.112c.024.545-.143.614-.26.936-.18.415-.13.861.086 1.22a.74.74 0 0 0 .074.137c-.235-1.568 1.073-1.803 1.314-2.293.019-.428-.334-.713-.613-.911a1.37 1.37 0 0 0-.732-.21zM16.102.4c-.024.143-.006.106-.012.18-.006.05-.006.112-.012.161-.013.05-.025.1-.044.149-.012.05-.03.1-.05.149l-.067.142c-.02.025-.031.05-.05.075l-.037.055a2.152 2.152 0 0 1-.093.124c-.037.038-.068.081-.112.112v.006c-.037.031-.074.068-.118.1-.13.099-.278.173-.415.266-.043.03-.087.056-.124.093a.906.906 0 0 0-.118.099c-.043.037-.074.074-.111.118-.031.037-.068.08-.093.124a1.582 1.582 0 0 0-.087.13c-.025.05-.043.093-.068.142-.019.05-.037.093-.05.143a2.007 2.007 0 0 0-.043.155c-.006.025-.006.056-.012.08-.007.025-.007.05-.013.075 0 .05-.006.105-.006.155 0 .037 0 .074.006.111 0 .05.006.1.019.155.006.05.018.1.03.15.02.049.032.098.05.148.013.03.031.062.044.087l-1.426-.552c-.241-.068-.477-.13-.719-.186l-.39-.093c-.372-.074-.75-.13-1.128-.167-.013 0-.019-.006-.031-.006A11.082 11.082 0 0 0 8.9 2.855c-.378.025-.756.074-1.134.136a12.45 12.45 0 0 0-.837.174l-.279.074c-.092.037-.18.08-.266.118l-.205.093c-.012.006-.024.006-.03.012-.063.031-.118.056-.174.087a2.738 2.738 0 0 0-.236.118c-.043.018-.086.043-.124.062a.559.559 0 0 1-.055.03c-.056.032-.112.063-.162.094a1.56 1.56 0 0 0-.148.093c-.044.03-.087.055-.124.086-.006.007-.013.007-.019.013-.037.025-.08.056-.118.087l-.012.012-.093.074c-.012.007-.025.019-.037.025-.031.025-.062.056-.093.08-.006.013-.019.02-.025.025-.037.038-.074.069-.111.106-.007 0-.007.006-.013.012a1.742 1.742 0 0 0-.111.106c-.007.006-.007.012-.013.012a1.454 1.454 0 0 0-.093.1c-.012.012-.03.024-.043.036a1.374 1.374 0 0 1-.106.112c-.006.012-.018.019-.024.03-.05.05-.093.1-.143.15l-.018.018c-.1.106-.205.211-.317.304-.111.1-.229.192-.347.273a3.777 3.777 0 0 1-.762.421c-.13.056-.267.106-.403.149-.26.056-.527.161-.756.18-.05 0-.105.012-.155.018l-.155.037-.149.056c-.05.019-.099.044-.148.068-.044.031-.093.056-.137.087a1.011 1.011 0 0 0-.124.106c-.043.03-.087.074-.124.111-.037.043-.074.08-.105.124-.031.05-.068.093-.093.143a1.092 1.092 0 0 0-.087.142c-.025.056-.05.106-.068.161-.019.05-.037.106-.056.161-.012.05-.025.1-.03.15 0 .005-.007.012-.007.018-.012.056-.012.13-.019.167C.006 7.95 0 7.986 0 8.03a.657.657 0 0 0 .074.31v.006c.019.037.044.075.069.112.024.037.05.074.08.111.031.031.068.069.106.1a.906.906 0 0 0 .117.099c.149.13.186.173.378.272.031.019.062.031.1.05.006 0 .012.006.018.006 0 .013 0 .019.006.031a1.272 1.272 0 0 0 .08.298c.02.037.032.074.05.111.007.013.013.025.02.031.024.05.049.093.073.137l.093.13c.031.037.069.08.106.118.037.037.074.068.118.105 0 0 .006.006.012.006.037.031.074.062.112.087a.986.986 0 0 0 .136.08c.043.025.093.05.142.069a.73.73 0 0 0 .124.043c.007.006.013.006.025.012.025.007.056.013.08.019-.018.335-.024.65.026.762.055.124.328-.254.6-.688-.036.428-.061.93 0 1.079.069.155.44-.329.763-.862 4.395-1.016 8.405 2.02 8.826 6.31-.08-.67-.905-1.041-1.283-.948-.186.458-.502 1.047-1.01 1.413.043-.41.025-.83-.062-1.24a4.009 4.009 0 0 1-.769 1.562c-.588.043-1.177-.242-1.487-.67-.025-.018-.031-.055-.05-.08-.018-.043-.037-.087-.05-.13a.515.515 0 0 1-.037-.13c-.006-.044-.006-.087-.006-.137v-.093a.992.992 0 0 1 .031-.13c.013-.043.025-.086.044-.13.024-.043.043-.087.074-.13.105-.298.105-.54-.087-.682a.706.706 0 0 0-.118-.062c-.024-.006-.055-.018-.08-.025l-.05-.018a.847.847 0 0 0-.13-.031.472.472 0 0 0-.13-.019 1.01 1.01 0 0 0-.136-.012c-.031 0-.062.006-.093.006a.484.484 0 0 0-.137.019c-.043.006-.086.012-.13.024a1.068 1.068 0 0 0-.13.044c-.043.018-.08.037-.124.056-.037.018-.074.043-.118.062-1.444.942-.582 3.148.403 3.787-.372.068-.75.148-.855.229l-.013.012c.267.161.546.298.837.416.397.13.818.247 1.004.297v.006a5.996 5.996 0 0 0 1.562.112c2.746-.192 4.996-2.281 5.405-5.033l.037.161c.019.112.043.23.056.347v.006c.012.056.018.112.025.162v.024c.006.056.012.112.012.162.006.068.012.136.012.204v.1c0 .03.007.067.007.098 0 .038-.007.075-.007.112v.087c0 .043-.006.08-.006.124 0 .025 0 .05-.006.08 0 .044-.006.087-.006.137-.006.018-.006.037-.006.055l-.02.143c0 .019 0 .037-.005.056-.007.062-.019.118-.025.18v.012l-.037.174v.018l-.037.167c0 .007-.007.02-.007.025a1.663 1.663 0 0 1-.043.168v.018c-.019.062-.037.118-.05.174-.006.006-.006.012-.006.012l-.056.186c-.024.062-.043.118-.068.18-.025.062-.043.124-.068.18-.025.062-.05.117-.074.18h-.007c-.024.055-.05.117-.08.173a.302.302 0 0 1-.019.043c-.006.006-.006.013-.012.019a5.867 5.867 0 0 1-1.742 2.082c-.05.031-.099.069-.149.106-.012.012-.03.018-.043.03a2.603 2.603 0 0 1-.136.094l.018.037h.007l.26-.037h.006c.161-.025.322-.056.483-.087.044-.006.093-.019.137-.031l.087-.019c.043-.006.086-.018.13-.024.037-.013.074-.02.111-.031.62-.15 1.221-.354 1.798-.595a9.926 9.926 0 0 1-3.85 3.142c.714-.05 1.426-.167 2.114-.366a9.903 9.903 0 0 0 5.857-4.68 9.893 9.893 0 0 1-1.667 3.986 9.758 9.758 0 0 0 1.655-1.376 9.824 9.824 0 0 0 2.61-5.268c.21.98.272 1.99.18 2.987 4.474-6.241.371-12.712-1.346-14.416-.006-.013-.012-.019-.012-.031-.006.006-.006.006-.006.012 0-.006 0-.006-.007-.012 0 .074-.006.148-.012.223a8.34 8.34 0 0 1-.062.415c-.03.136-.068.273-.105.41-.044.13-.093.266-.15.396a5.322 5.322 0 0 1-.185.378 4.735 4.735 0 0 1-.477.688c-.093.111-.192.21-.292.31a3.994 3.994 0 0 1-.18.155l-.142.124a3.459 3.459 0 0 1-.347.241 4.295 4.295 0 0 1-.366.211c-.13.062-.26.118-.39.174a4.364 4.364 0 0 1-.818.223c-.143.025-.285.037-.422.05a4.914 4.914 0 0 1-.297.012 4.66 4.66 0 0 1-.422-.025 3.137 3.137 0 0 1-.421-.062 3.136 3.136 0 0 1-.415-.105h-.007c.137-.013.273-.025.41-.05a4.493 4.493 0 0 0 .818-.223c.136-.05.266-.112.39-.174.13-.062.248-.13.372-.204.118-.08.235-.161.347-.248.112-.087.217-.18.316-.279.105-.093.198-.198.291-.304.093-.111.18-.223.26-.334.013-.019.026-.044.038-.062.062-.1.124-.199.18-.298a4.272 4.272 0 0 0 .334-.775c.044-.13.075-.266.106-.403.025-.142.05-.278.062-.415.012-.142.025-.285.025-.421 0-.1-.007-.199-.013-.298a6.726 6.726 0 0 0-.05-.415 4.493 4.493 0 0 0-.092-.415c-.044-.13-.087-.267-.137-.397-.05-.13-.111-.26-.173-.384-.069-.124-.137-.248-.211-.366a6.843 6.843 0 0 0-.248-.34c-.093-.106-.186-.212-.285-.317a3.878 3.878 0 0 0-.161-.155c-.28-.217-.57-.421-.862-.607a1.154 1.154 0 0 0-.124-.062 2.415 2.415 0 0 0-.589-.26Z" />
+      </symbol>
+
+      <symbol id="logo-jwt" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="14" fill="#111111" />
+        <line x1="16" y1="5" x2="16" y2="27" stroke="#0284C7" stroke-width="3" stroke-linecap="round" />
+        <line x1="6.5" y1="10.5" x2="25.5" y2="21.5" stroke="#E63900" stroke-width="3" stroke-linecap="round" />
+        <line x1="25.5" y1="10.5" x2="6.5" y2="21.5" stroke="#14B8A6" stroke-width="3" stroke-linecap="round" />
+        <circle cx="16" cy="16" r="3.4" fill="#111111" stroke="#FFFFFF" stroke-width="1.5" />
+      </symbol>
+
+      <symbol id="logo-bullmq" viewBox="0 0 32 32">
+        <rect x="3" y="6" width="18" height="20" rx="2.5" fill="#111111" />
+        <rect x="7" y="10" width="11" height="3" rx="1" fill="#FDE68A" />
+        <rect x="7" y="15" width="11" height="3" rx="1" fill="#FB923C" />
+        <rect x="7" y="20" width="8" height="3" rx="1" fill="#E63900" />
+        <circle cx="23.5" cy="16" r="6.5" fill="#E63900" stroke="#FFFFFF" stroke-width="1.4" />
+        <path d="M21.5 12.8l3.8 3.2-3.8 3.2" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+
+      <!-- MONOCHROME CONCEPT ICONS (24x24) -->
+      <symbol id="ic-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="12" cy="5.5" rx="7.5" ry="3" />
+        <path d="M4.5 5.5v13c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-13" />
+        <path d="M4.5 12c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3" />
+      </symbol>
+
+      <symbol id="ic-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M3 10h18" />
+        <path d="M9 10v10" />
+      </symbol>
+
+      <symbol id="ic-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="8" cy="15" r="4" />
+        <path d="M10.8 12.2L19 4" />
+        <path d="M16 7l3 3" />
+        <path d="M18 5l2.5 2.5" />
+      </symbol>
+
+      <symbol id="ic-btree" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="3" width="6" height="4" rx="1" />
+        <rect x="3" y="10" width="6" height="4" rx="1" />
+        <rect x="15" y="10" width="6" height="4" rx="1" />
+        <rect x="2" y="17" width="4" height="4" rx="0.8" />
+        <rect x="7.5" y="17" width="4" height="4" rx="0.8" />
+        <rect x="12.5" y="17" width="4" height="4" rx="0.8" />
+        <rect x="18" y="17" width="4" height="4" rx="0.8" />
+        <path d="M12 7v1.5M6 10V8.5h12V10M4 17v-1.5h5.5V17M14.5 17v-1.5H20V17" />
+      </symbol>
+
+      <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M21 21l-4.35-4.35" />
+      </symbol>
+
+      <symbol id="ic-loop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 2l4 4-4 4" />
+        <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+        <path d="M7 22l-4-4 4-4" />
+        <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+      </symbol>
+
+      <symbol id="ic-tx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 7h11l-3-3" />
+        <path d="M17 17H6l3 3" />
+        <circle cx="6" cy="7" r="2" />
+        <circle cx="18" cy="17" r="2" />
+      </symbol>
+
+      <symbol id="ic-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="6" rx="1.5" />
+        <rect x="3" y="14" width="18" height="6" rx="1.5" />
+        <circle cx="7" cy="7" r="1" />
+        <circle cx="7" cy="17" r="1" />
+      </symbol>
+
+      <symbol id="ic-middleware" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M4 12h16M4 18h16" />
+        <circle cx="9" cy="6" r="2" />
+        <circle cx="15" cy="12" r="2" />
+        <circle cx="11" cy="18" r="2" />
+      </symbol>
+
+      <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" />
+        <path d="M9.5 12l1.8 1.8 3.5-3.8" />
+      </symbol>
+
+      <symbol id="ic-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 5h18l-7 8v5l-4 2v-7L3 5z" />
+      </symbol>
+
+      <symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="11" width="14" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </symbol>
+
+      <symbol id="ic-user-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="7" r="4" />
+        <path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5" />
+        <path d="M16 11l2 2 4-4" />
+      </symbol>
+
+      <symbol id="ic-pages" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="4" width="12" height="14" rx="1.5" />
+        <path d="M8 20h10a2 2 0 0 0 2-2V8" />
+        <path d="M8 9h4M8 13h4" />
+      </symbol>
+
+      <symbol id="ic-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2" />
+      </symbol>
+
+      <symbol id="ic-queue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="4" height="14" rx="1" />
+        <rect x="10" y="5" width="4" height="14" rx="1" />
+        <path d="M17 12h4m-2-2l2 2-2 2" />
+      </symbol>
+
+      <symbol id="ic-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+      </symbol>
+
+      <symbol id="ic-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+        <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" />
+      </symbol>
+
+      <symbol id="ic-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M7 9l4 3-4 3" />
+        <path d="M13 15h4" />
+      </symbol>
+
+      <symbol id="ic-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" />
+      </symbol>
+
+      <symbol id="ic-qa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        <path d="M9.5 8.5a2.2 2.2 0 0 1 4.2.7c0 1.4-1.7 1.8-1.7 2.8" />
+        <circle cx="12" cy="14.5" r="0.6" fill="currentColor" />
+      </symbol>
+
+      <symbol id="ic-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+        <path d="M12 9v4M12 17h.01" />
+      </symbol>
+
+      <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9 12l2 2 4-4" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="edit-hotzone" title="Rê chuột hoặc bấm E để sửa nội dung"></div>
+  <button class="edit-toggle" id="editToggle" type="button">Sửa chữ (E)</button>
+
+  <div class="deck-viewport">
+    <main class="deck-stage" id="deckStage">
+
+      <!-- SLIDE 01: COVER -->
+      <section class="slide slide-swiss active" id="slide-1" data-title="Bìa">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>SEMINAR KỸ THUẬT BACKEND</span></div>
+          <span class="page-num">01 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="hero-grid">
+            <div class="hero-left reveal d1">
+              <p class="hero-kicker">BACKEND ROADMAP</p>
+              <h1 class="hero-title" data-editable>Backend<br />Roadmap</h1>
+              <p class="hero-subtitle" data-editable>Cơ sở dữ liệu, Kiến trúc API &amp; Thực nghiệm hệ thống</p>
+            </div>
+            <div class="toc-stack" style="justify-content: center;" aria-label="Thông tin người thực hiện">
+              <div class="toc-row reveal d2" style="grid-template-columns: 1fr 56px; padding: 52px 38px; border-left: 8px solid var(--accent);">
+                <div>
+                  <p class="panel-label" style="color: var(--accent); margin-bottom: 16px;">NGƯỜI THỰC HIỆN</p>
+                  <h2 class="toc-label" style="font-size: 38px; line-height: 1.32; margin-bottom: 0;" data-editable>Đỗ Thành Long<br />&amp; Trần Mạnh Hùng</h2>
+                </div>
+                <svg class="ic" width="48" height="48" style="color: var(--accent);"><use href="#ic-user-check" /></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Database &amp; Backend API Architecture</span>
+          <span>TaskFlow API</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 02: TABLE OF CONTENTS -->
+      <section class="slide slide-swiss" id="slide-2" data-title="Mục lục">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>MỤC LỤC</span></div>
+          <span class="page-num">02 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1">
+            <h1 class="slide-title" data-editable>Database, Standard API &amp; Live Demo</h1>
+          </div>
+          <div class="three-col" style="flex: 1;">
+            <div class="panel panel-accent reveal d2" style="justify-content: space-between;">
+              <div>
+                <p class="panel-label">PHẦN 01 · SLIDE 03–08</p>
+                <div class="panel-head-ic" style="margin-top: 10px;">
+                  <svg class="ic" width="34" height="34" style="color: var(--accent);"><use href="#ic-db" /></svg>
+                  <h2 class="panel-title">Database</h2>
+                </div>
+                <ul class="bullet-list" style="margin-top: 28px; gap: 22px;">
+                  <li><strong>Thiết kế &amp; Chuẩn hóa</strong></li>
+                  <li><strong>Index &amp; Đọc <code>EXPLAIN</code></strong></li>
+                  <li><strong>Transaction</strong></li>
+                </ul>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <p class="mono" style="font-size: 17px; color: var(--ink-muted);">Nền tảng lưu trữ &amp; toàn vẹn</p>
+                <svg class="ic" width="24" height="24" style="color: var(--accent);"><use href="#ic-btree" /></svg>
+              </div>
+            </div>
+
+            <div class="panel panel-clean reveal d3" style="border: 1.5px solid var(--ink); border-left: 8px solid #111111; justify-content: space-between;">
+              <div>
+                <p class="panel-label">PHẦN 02 · SLIDE 09–18</p>
+                <div class="panel-head-ic" style="margin-top: 10px;">
+                  <svg class="ic" width="34" height="34" style="color: #111111;"><use href="#ic-server" /></svg>
+                  <h2 class="panel-title">API Architecture</h2>
+                </div>
+                <ul class="bullet-list" style="margin-top: 26px; gap: 20px;">
+                  <li>Lifecycle, Validation &amp; Error</li>
+                  <li>JWT Authentication &amp; RBAC</li>
+                  <li>Pagination (Offset vs Keyset) &amp; Cache</li>
+                  <li>Background Job</li>
+                </ul>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <p class="mono" style="font-size: 17px; color: var(--ink-muted);">Lớp ứng dụng &amp; Tách tải</p>
+                <div style="display: inline-flex; gap: 8px; align-items: center;">
+                  <svg class="ic" width="22" height="22"><use href="#logo-jwt" /></svg>
+                  <svg class="ic" width="22" height="22"><use href="#logo-redis" /></svg>
+                  <svg class="ic" width="22" height="22" style="color: #111111;"><use href="#ic-queue" /></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel panel-ok reveal d4" style="justify-content: space-between;">
+              <div>
+                <p class="panel-label">PHẦN 03 · SLIDE 19–21</p>
+                <div class="panel-head-ic" style="margin-top: 10px;">
+                  <svg class="ic" width="34" height="34" style="color: var(--ok);"><use href="#ic-terminal" /></svg>
+                  <h2 class="panel-title">Live Demo, Tổng kết &amp; Q&amp;A</h2>
+                </div>
+                <ul class="bullet-list" style="margin-top: 26px; gap: 20px;">
+                  <li><strong>Nhóm Chuẩn API (01–04):</strong> Validate, Auth, Cache/ACID, Worker</li>
+                  <li><strong>Nhóm Lỗi BE (05–07):</strong> N+1, Lost Update, Nghẽn Pool</li>
+                  <li>Tổng kết, Slide Nâng cao &amp; Q&amp;A</li>
+                </ul>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <p class="mono" style="font-size: 17px; color: var(--ok);">Kiểm chứng thực tế (2 nhóm)</p>
+                <div style="display: inline-flex; gap: 8px; align-items: center; color: var(--ok);">
+                  <svg class="ic" width="22" height="22"><use href="#ic-play" /></svg>
+                  <svg class="ic" width="22" height="22"><use href="#ic-qa" /></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Backend Roadmap</span>
+          <span>Mở đầu</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 03: SECTION DIVIDER 01 DATABASE -->
+      <section class="slide slide-swiss is-dark" id="slide-3" data-title="Phần 01: Database">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>PHẦN 01 · DATABASE</span></div>
+          <span class="page-num">03 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="divider-layout">
+            <div class="reveal d1" style="border-left: 10px solid var(--accent); padding-left: 36px;">
+              <h1 class="divider-heading" style="font-size: 74px; margin-bottom: 0; line-height: 1.05;">Database<br />Fundamentals</h1>
+            </div>
+            <div class="reveal d2">
+              <div class="divider-items">
+                <div class="divider-item is-compact" style="padding: 24px 0; font-size: 27px;"><span>01</span><span style="display:flex;justify-content:space-between;align-items:center;">Normalization vs Denormalization<svg class="ic" width="24" height="24" style="color:#A3A3A3;"><use href="#ic-table" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 24px 0; font-size: 27px;"><span>02</span><span style="display:flex;justify-content:space-between;align-items:center;">Thiết kế bảng &amp; Ràng buộc (PK · FK · UQ · CHK)<svg class="ic" width="24" height="24" style="color:#A3A3A3;"><use href="#ic-key" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 24px 0; font-size: 27px;"><span>03</span><span style="display:flex;justify-content:space-between;align-items:center;">Index &amp; Đọc EXPLAIN cơ bản<svg class="ic" width="24" height="24" style="color:#A3A3A3;"><use href="#ic-btree" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 24px 0; font-size: 27px;"><span>04</span><span style="display:flex;justify-content:space-between;align-items:center;">Transaction &amp; 4 thuộc tính ACID<svg class="ic" width="24" height="24" style="color:#A3A3A3;"><use href="#ic-tx" /></svg></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 01: Database</span>
+          <span>Kiến thức nền tảng</span>
+        </footer>
+      </section>
+      <!-- SLIDE 05: NORMALIZATION VS DENORMALIZATION -->
+      <section class="slide slide-swiss" id="slide-4" data-title="Normalization vs Denormalization">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>01. DATABASE · NORMALIZATION VS DENORMALIZATION</span></div>
+          <span class="page-num">04 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1">
+            <div class="title-with-icon">
+              <span class="title-badge"><svg class="ic" width="32" height="32"><use href="#ic-table" /></svg></span>
+              <h1 class="slide-title" data-editable>Normalization vs Denormalization</h1>
+            </div>
+          </div>
+
+          <div class="two-col" style="flex: 1; min-height: 0;">
+            <div class="panel panel-clean reveal d2" style="border: 1.5px solid var(--ink); border-left: 8px solid var(--ok); justify-content: center; gap: 14px;">
+              <div>
+                <p class="panel-label panel-head-ic" style="color: var(--ok);"><svg class="ic" width="20" height="20"><use href="#ic-check" /></svg>1. NORMALIZATION — CHUẨN HÓA (1NF → 3NF)</p>
+                <svg viewBox="0 0 740 246" width="100%" style="margin-top: 10px;" aria-label="Tách bảng chuẩn hóa chống lặp dữ liệu">
+                  <defs>
+                    <marker id="arr05norm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+                    </marker>
+                  </defs>
+                  <rect x="10" y="8" width="720" height="78" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.8" />
+                  <text x="26" y="36" fill="#B91C1C" font-family="JetBrains Mono" font-size="15.5" font-weight="700">CHƯA CHUẨN HÓA: GỘP CHUNG 1 BẢNG LỚN</text>
+                  <text x="26" y="66" fill="#111111" font-family="JetBrains Mono" font-size="15">tasks(id, title, project_name, owner_name, owner_email) → lặp 500k lần!</text>
+
+                  <line x1="370" y1="88" x2="370" y2="126" stroke="#0F766E" stroke-width="3" marker-end="url(#arr05norm)" />
+                  <rect x="220" y="95" width="300" height="24" fill="#FFFFFF" />
+                  <text x="370" y="112" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono" font-size="14.5" font-weight="700">Tách theo thực thể · Liên kết FK</text>
+
+                  <rect x="10" y="134" width="220" height="100" fill="#F0FDFA" stroke="#0F766E" stroke-width="2" />
+                  <text x="120" y="166" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono" font-size="17" font-weight="700">users</text>
+                  <text x="120" y="196" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="14.5">PK id · email</text>
+                  <text x="120" y="218" text-anchor="middle" fill="#4A4A4A" font-family="Nunito" font-size="14.5">Lưu 1 lần duy nhất</text>
+
+                  <line x1="230" y1="184" x2="258" y2="184" stroke="#0F766E" stroke-width="2.5" marker-end="url(#arr05norm)" />
+
+                  <rect x="264" y="134" width="212" height="100" fill="#F0FDFA" stroke="#0F766E" stroke-width="2" />
+                  <text x="370" y="166" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono" font-size="17" font-weight="700">projects</text>
+                  <text x="370" y="196" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="14.5">PK id · FK owner_id</text>
+                  <text x="370" y="218" text-anchor="middle" fill="#4A4A4A" font-family="Nunito" font-size="14.5">Đổi tên 1 chỗ là xong</text>
+
+                  <line x1="476" y1="184" x2="504" y2="184" stroke="#0F766E" stroke-width="2.5" marker-end="url(#arr05norm)" />
+
+                  <rect x="510" y="134" width="220" height="100" fill="#F0FDFA" stroke="#0F766E" stroke-width="2" />
+                  <text x="620" y="166" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono" font-size="17" font-weight="700">tasks</text>
+                  <text x="620" y="196" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="14.5">PK id · FK project_id</text>
+                  <text x="620" y="218" text-anchor="middle" fill="#4A4A4A" font-family="Nunito" font-size="14.5">Gọn nhẹ, không dư thừa</text>
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel panel-clean reveal d3" style="border: 1.5px solid var(--ink); border-left: 8px solid var(--accent); justify-content: center; gap: 14px;">
+              <div>
+                <p class="panel-label panel-head-ic" style="color: var(--accent);"><svg class="ic" width="20" height="20"><use href="#ic-bolt" /></svg>2. DENORMALIZATION — PHI CHUẨN HÓA CÓ CHỦ ĐÍCH</p>
+                <svg viewBox="0 0 740 246" width="100%" style="margin-top: 10px;" aria-label="Lưu dư cột tính sẵn để tăng tốc đọc">
+                  <defs>
+                    <marker id="arr05denorm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E63900" />
+                    </marker>
+                  </defs>
+                  <rect x="10" y="8" width="720" height="78" fill="#F6F6F4" stroke="#111111" stroke-width="1.8" />
+                  <text x="26" y="36" fill="#4A4A4A" font-family="JetBrains Mono" font-size="15.5" font-weight="700">BÀI TOÁN ĐỌC NÓNG: HIỂN THỊ SỐ TASK CỦA MỖI DỰ ÁN</text>
+                  <text x="26" y="66" fill="#111111" font-family="JetBrains Mono" font-size="13">Đếm trực tiếp: SELECT COUNT(*) FROM tasks WHERE project_id = ? (tốn CPU khi tải cao)</text>
+
+                  <line x1="370" y1="88" x2="370" y2="126" stroke="#E63900" stroke-width="3" marker-end="url(#arr05denorm)" />
+                  <rect x="200" y="95" width="340" height="24" fill="#FFFFFF" />
+                  <text x="370" y="112" text-anchor="middle" fill="#E63900" font-family="JetBrains Mono" font-size="14.5" font-weight="700">Chấp nhận lưu dư có kiểm soát</text>
+
+                  <rect x="10" y="134" width="720" height="100" fill="#FFF7ED" stroke="#E63900" stroke-width="2.2" />
+                  <text x="30" y="168" fill="#E63900" font-family="JetBrains Mono" font-size="18" font-weight="700">projects.task_count (INT · DEFAULT 0 · CHECK &gt;= 0)</text>
+                  <text x="30" y="204" fill="#111111" font-family="Nunito" font-size="18">Đọc danh sách dự án lấy thẳng cột <tspan font-family="JetBrains Mono" font-weight="700">task_count</tspan> trong 1 bảng (0 JOIN · 0 COUNT)</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 01: Database</span>
+          <span>Normalization vs Denormalization</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 06: DATABASE DESIGN & CONSTRAINTS -->
+      <section class="slide slide-swiss" id="slide-5" data-title="Thiết kế bảng & Ràng buộc">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>01. DATABASE · THIẾT KẾ BẢNG &amp; RÀNG BUỘC</span></div>
+          <span class="page-num">05 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1">
+            <div class="title-with-icon">
+              <span class="title-badge"><svg class="ic" width="32" height="32"><use href="#ic-key" /></svg></span>
+              <h1 class="slide-title" data-editable>Design Table &amp; Constraints</h1>
+            </div>
+          </div>
+
+          <div class="diagram-frame reveal d2" style="flex: 1; padding: 24px;">
+            <svg viewBox="0 0 1600 620" width="100%" height="100%" aria-label="Sơ đồ 5 bảng TaskFlow ERD: users, projects, tasks, task_logs, refresh_tokens">
+              <defs>
+                <marker id="arr05b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111" />
+                </marker>
+                <marker id="arr05o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#E63900" />
+                </marker>
+              </defs>
+
+              <!-- USERS -->
+              <rect x="50" y="45" width="380" height="220" fill="#F6F6F4" stroke="#111111" stroke-width="2.5" />
+              <rect x="50" y="45" width="380" height="54" fill="#111111" />
+              <use href="#ic-table" x="68" y="59" width="26" height="26" style="color: #FFFFFF;" />
+              <text x="106" y="80" fill="#FFFFFF" font-family="JetBrains Mono" font-size="22" font-weight="700">users</text>
+              <text x="74" y="138" fill="#111111" font-family="JetBrains Mono" font-size="19" font-weight="700">PK  id (INT · SERIAL)</text>
+              <text x="74" y="176" fill="#0F766E" font-family="JetBrains Mono" font-size="19" font-weight="700">UQ  email (NOT NULL)</text>
+              <text x="74" y="214" fill="#4A4A4A" font-family="JetBrains Mono" font-size="19">    role (ENUM)</text>
+              <text x="74" y="248" fill="#4A4A4A" font-family="JetBrains Mono" font-size="17">    password_hash</text>
+
+              <!-- PROJECTS -->
+              <rect x="560" y="45" width="420" height="220" fill="#F6F6F4" stroke="#111111" stroke-width="2.5" />
+              <rect x="560" y="45" width="420" height="54" fill="#111111" />
+              <use href="#ic-table" x="578" y="59" width="26" height="26" style="color: #FFFFFF;" />
+              <text x="616" y="80" fill="#FFFFFF" font-family="JetBrains Mono" font-size="22" font-weight="700">projects</text>
+              <text x="584" y="138" fill="#111111" font-family="JetBrains Mono" font-size="19" font-weight="700">PK  id (INT · SERIAL)</text>
+              <text x="584" y="176" fill="#E63900" font-family="JetBrains Mono" font-size="19" font-weight="700">FK  owner_id (IDX)</text>
+              <text x="584" y="214" fill="#0F766E" font-family="JetBrains Mono" font-size="18.5" font-weight="700">CHK task_count &gt;= 0 (Denorm)</text>
+              <text x="584" y="248" fill="#4A4A4A" font-family="JetBrains Mono" font-size="17">    name, created_at</text>
+
+              <!-- REFRESH TOKENS -->
+              <rect x="50" y="355" width="380" height="220" fill="#F6F6F4" stroke="#111111" stroke-width="2.5" />
+              <rect x="50" y="355" width="380" height="54" fill="#111111" />
+              <use href="#ic-lock" x="68" y="369" width="26" height="26" style="color: #FFFFFF;" />
+              <text x="106" y="390" fill="#FFFFFF" font-family="JetBrains Mono" font-size="21" font-weight="700">refresh_tokens</text>
+              <text x="74" y="448" fill="#111111" font-family="JetBrains Mono" font-size="19" font-weight="700">PK  id (INT)</text>
+              <text x="74" y="486" fill="#E63900" font-family="JetBrains Mono" font-size="19" font-weight="700">FK  user_id (IDX)</text>
+              <text x="74" y="524" fill="#0F766E" font-family="JetBrains Mono" font-size="19" font-weight="700">UQ  token_hash</text>
+              <text x="74" y="558" fill="#4A4A4A" font-family="JetBrains Mono" font-size="17">    family_id, revoked_at</text>
+
+              <!-- TASKS (MAIN TABLE) -->
+              <rect x="560" y="355" width="420" height="220" fill="#FFF7ED" stroke="#E63900" stroke-width="3" />
+              <rect x="560" y="355" width="420" height="54" fill="#E63900" />
+              <use href="#ic-key" x="578" y="369" width="26" height="26" style="color: #FFFFFF;" />
+              <text x="616" y="390" fill="#FFFFFF" font-family="JetBrains Mono" font-size="22" font-weight="700">tasks (500.000 dòng)</text>
+              <text x="584" y="448" fill="#111111" font-family="JetBrains Mono" font-size="19" font-weight="700">PK  id (INT · SERIAL)</text>
+              <text x="584" y="486" fill="#E63900" font-family="JetBrains Mono" font-size="19" font-weight="700">FK  project_id (IDX)</text>
+              <text x="584" y="524" fill="#E63900" font-family="JetBrains Mono" font-size="19" font-weight="700">FK  assignee_id (IDX)</text>
+              <text x="584" y="558" fill="#4A4A4A" font-family="JetBrains Mono" font-size="17.5">    status, priority, created_at</text>
+
+              <!-- TASK LOGS -->
+              <rect x="1070" y="355" width="490" height="220" fill="#F6F6F4" stroke="#111111" stroke-width="2.5" />
+              <rect x="1070" y="355" width="490" height="54" fill="#111111" />
+              <use href="#ic-table" x="1088" y="369" width="26" height="26" style="color: #FFFFFF;" />
+              <text x="1126" y="390" fill="#FFFFFF" font-family="JetBrains Mono" font-size="22" font-weight="700">task_logs</text>
+              <text x="1094" y="448" fill="#111111" font-family="JetBrains Mono" font-size="19" font-weight="700">PK  id (INT)</text>
+              <text x="1094" y="486" fill="#E63900" font-family="JetBrains Mono" font-size="19" font-weight="700">FK  task_id (IDX)</text>
+              <text x="1094" y="524" fill="#4A4A4A" font-family="JetBrains Mono" font-size="19">    old_status → new_status</text>
+              <text x="1094" y="558" fill="#4A4A4A" font-family="JetBrains Mono" font-size="17">    created_at (Index thời gian)</text>
+
+              <!-- RELATIONS -->
+              <line x1="240" y1="265" x2="240" y2="347" stroke="#111111" stroke-width="3" marker-end="url(#arr05b)" />
+              <text x="256" y="316" fill="#111111" font-family="JetBrains Mono" font-size="18" font-weight="700">1:N</text>
+
+              <line x1="430" y1="155" x2="552" y2="155" stroke="#111111" stroke-width="3" marker-end="url(#arr05b)" />
+              <text x="492" y="138" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="16" font-weight="700">1:N (owner)</text>
+
+              <line x1="770" y1="265" x2="770" y2="347" stroke="#E63900" stroke-width="3.5" marker-end="url(#arr05o)" />
+              <text x="790" y="316" fill="#E63900" font-family="JetBrains Mono" font-size="18" font-weight="700">1:N</text>
+
+              <path d="M 430 222 L 502 222 L 502 518 L 552 518" fill="none" stroke="#111111" stroke-width="3" marker-end="url(#arr05b)" />
+              <text x="484" y="370" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="15" font-weight="700" transform="rotate(-90 484 370)">1:N (assignee)</text>
+
+              <line x1="980" y1="465" x2="1062" y2="465" stroke="#E63900" stroke-width="3.5" marker-end="url(#arr05o)" />
+              <text x="1021" y="447" text-anchor="middle" fill="#E63900" font-family="JetBrains Mono" font-size="18" font-weight="700">1:N</text>
+
+              <!-- LEGEND STRIP TOP RIGHT -->
+              <rect x="1070" y="45" width="490" height="220" fill="#FFFFFF" stroke="#DFDFDD" stroke-width="2" />
+              <text x="1094" y="85" fill="#111111" font-family="JetBrains Mono" font-size="18" font-weight="700">CHÚ THÍCH RÀNG BUỘC</text>
+              <text x="1094" y="124" fill="#111111" font-family="JetBrains Mono" font-size="17" font-weight="700">PK</text>
+              <text x="1146" y="124" fill="#4A4A4A" font-family="Nunito" font-size="16">Primary Key (tự có Unique Index)</text>
+              <text x="1094" y="160" fill="#E63900" font-family="JetBrains Mono" font-size="17" font-weight="700">FK</text>
+              <text x="1146" y="160" fill="#E63900" font-family="Nunito" font-size="14" font-weight="700">Foreign Key (tùy DB; VD: PostgreSQL cần tự đánh Index)</text>
+              <text x="1094" y="196" fill="#0F766E" font-family="JetBrains Mono" font-size="17" font-weight="700">UQ</text>
+              <text x="1146" y="196" fill="#4A4A4A" font-family="Nunito" font-size="16">Unique (chống trùng, tự có Index)</text>
+              <text x="1094" y="232" fill="#0F766E" font-family="JetBrains Mono" font-size="17" font-weight="700">CHK</text>
+              <text x="1146" y="232" fill="#4A4A4A" font-family="Nunito" font-size="16">Check Constraint &amp; Denorm</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 01: Database</span>
+          <span>Thiết kế bảng &amp; Ràng buộc</span>
+        </footer>
+      </section>
+      <!-- SLIDE 08: INDEX -->
+      <section class="slide slide-swiss" id="slide-6" data-title="Index">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>01. DATABASE · INDEX</span></div>
+          <span class="page-num">06 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1">
+            <div class="title-with-icon">
+              <span class="title-badge"><svg class="ic" width="32" height="32"><use href="#ic-btree" /></svg></span>
+              <h1 class="slide-title" data-editable>Index</h1>
+            </div>
+          </div>
+
+          <div class="reveal d2" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+            <table class="swiss-table is-roomy" style="font-size: 21px;">
+              <thead>
+                <tr>
+                  <th style="width: 24%;">Loại Index</th>
+                  <th style="width: 36%;">Bản chất</th>
+                  <th style="width: 40%;">Trường hợp dùng</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="index-type-cell"><svg class="ic" width="22" height="22" style="color: var(--accent);"><use href="#ic-btree" /></svg>B-Tree</span></td>
+                  <td>Cây cân bằng có thứ tự (<code>O(log N)</code>)</td>
+                  <td><code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code>, <code>ORDER BY</code>, <code>LIKE 'abc%'</code> (tùy collation)</td>
+                </tr>
+                <tr>
+                  <td><span class="index-type-cell"><svg class="ic" width="22" height="22" style="color: #0284C7;"><use href="#ic-table" /></svg>Composite</span></td>
+                  <td>B-Tree ghép nhiều cột (quy tắc trái → phải)</td>
+                  <td>Cột lọc <code>=</code> trước, cột khoảng / <code>ORDER BY</code> sau</td>
+                </tr>
+                <tr>
+                  <td><span class="index-type-cell"><svg class="ic" width="22" height="22" style="color: #D97706;"><use href="#ic-bolt" /></svg>Covering (INCLUDE)</span></td>
+                  <td>Đính kèm cột đọc ngay tại nút lá Index</td>
+                  <td>Hỗ trợ <code>Index Only Scan</code>, giảm chạm bảng chính khi metadata cho phép</td>
+                </tr>
+                <tr>
+                  <td><span class="index-type-cell"><svg class="ic" width="22" height="22" style="color: #111111;"><use href="#ic-search" /></svg>Full-Text / Trigram</span></td>
+                  <td>Chỉ mục đảo ngược / tách cụm ký tự (VD: GIN)</td>
+                  <td><code>JSON</code>, mảng, từ khóa &amp; tìm mờ <code>%abc%</code> (cần tokenizer / <code>pg_trgm</code>)</td>
+                </tr>
+                <tr>
+                  <td><span class="index-type-cell"><svg class="ic" width="22" height="22" style="color: var(--ok);"><use href="#ic-filter" /></svg>Filtered / Partial</span></td>
+                  <td>Chỉ lập chỉ mục cho tập con bản ghi (tùy RDBMS)</td>
+                  <td>Dữ liệu nóng nhỏ (<code>WHERE status &lt;&gt; 'DONE'</code>)</td>
+                </tr>
+                <tr>
+                  <td><span class="index-type-cell"><svg class="ic" width="22" height="22" style="color: #4A4A4A;"><use href="#ic-box" /></svg>Block-Range (VD: BRIN)</span></td>
+                  <td>Lưu Min/Max theo cụm trang vật lý (tùy RDBMS)</td>
+                  <td>Bảng log tăng tuyến tính theo thời gian (<code>task_logs</code>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 01: Database</span>
+          <span>Các chiến lược Index phổ biến trong RDBMS</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 09: EXPLAIN FUNDAMENTALS -->
+      <section class="slide slide-swiss" id="slide-7" data-title="Đọc EXPLAIN">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>01. DATABASE · ĐỌC EXPLAIN</span></div>
+          <span class="page-num">07 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1">
+            <div class="title-with-icon">
+              <span class="title-badge"><svg class="ic" width="32" height="32"><use href="#ic-search" /></svg></span>
+              <h1 class="slide-title" data-editable>Read Simple EXPLAIN</h1>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div style="display: flex; flex-direction: column; gap: 20px;" class="reveal d2">
+              <div class="panel panel-clean" style="border: 1.5px solid var(--ink);">
+                <p class="panel-label panel-head-ic"><svg class="ic" width="22" height="22"><use href="#ic-db" /></svg>BẢN CHẤT</p>
+                <ul class="bullet-list" style="gap: 10px;">
+                  <li><strong>EXPLAIN:</strong> Kế hoạch dự kiến của Query Planner (không chạy thật).</li>
+                  <li><strong>EXPLAIN ANALYZE:</strong> Thực thi thật → đo thời gian &amp; I/O thực tế.</li>
+                </ul>
+              </div>
+
+              <div class="diagram-frame" style="flex: 1;">
+                <svg viewBox="0 0 760 280" width="100%" height="100%" aria-label="Chiến lược quét theo tỉ lệ lọc trong EXPLAIN">
+                  <text x="16" y="30" fill="#111111" font-family="JetBrains Mono" font-size="15.5" font-weight="700">CHIẾN LƯỢC QUÉT (CHỌN THEO TỈ LỆ LỌC / SELECTIVITY)</text>
+
+                  <rect x="16" y="54" width="728" height="44" fill="#F6F6F4" stroke="#4A4A4A" stroke-width="1.5" />
+                  <use href="#ic-table" x="28" y="65" width="22" height="22" style="color: #4A4A4A;" />
+                  <text x="58" y="82" fill="#111111" font-family="JetBrains Mono" font-size="16" font-weight="700">Full Table / Seq Scan</text>
+                  <text x="286" y="82" fill="#111111" font-family="Nunito" font-size="15">Nhanh với bảng nhỏ / đọc tỉ lệ lớn (tránh random I/O)</text>
+
+                  <rect x="16" y="108" width="728" height="44" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" />
+                  <use href="#ic-filter" x="28" y="119" width="22" height="22" style="color: #92400E;" />
+                  <text x="58" y="136" fill="#92400E" font-family="JetBrains Mono" font-size="16" font-weight="700">Bitmap / Index Merge</text>
+                  <text x="286" y="136" fill="#111111" font-family="Nunito" font-size="15">Gom nhiều nhánh Index theo lô — hợp mật độ trung bình</text>
+
+                  <rect x="16" y="162" width="728" height="44" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+                  <use href="#ic-btree" x="28" y="173" width="22" height="22" style="color: #0369A1;" />
+                  <text x="58" y="190" fill="#0369A1" font-family="JetBrains Mono" font-size="16" font-weight="700">Index Scan</text>
+                  <text x="286" y="190" fill="#111111" font-family="Nunito" font-size="15">Tra cây Index → lấy dòng bảng — tối ưu khi lọc hẹp</text>
+
+                  <rect x="16" y="216" width="728" height="44" fill="#CCFBF1" stroke="#0F766E" stroke-width="2" />
+                  <use href="#ic-bolt" x="28" y="227" width="22" height="22" style="color: #0F766E;" />
+                  <text x="58" y="244" fill="#0F766E" font-family="JetBrains Mono" font-size="16" font-weight="700">Index Only / Covering</text>
+                  <text x="286" y="244" fill="#111111" font-family="Nunito" font-size="15" font-weight="700">Đọc đủ cột tại Index — giảm tối đa thao tác chạm bảng</text>
+                </svg>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;" class="reveal d3">
+              <div class="panel panel-clean" style="border: 1.5px solid var(--ink); flex: 1; justify-content: space-between;">
+                <div>
+                  <p class="panel-label panel-head-ic" style="color: var(--accent);"><svg class="ic" width="20" height="20"><use href="#ic-search" /></svg>4 THÔNG SỐ CHẨN ĐOÁN</p>
+                  <ul class="bullet-list" style="margin-top: 20px; gap: 22px;">
+                    <li><strong>1. <code>Actual Time</code> vs <code>Cost</code>:</strong> Dùng <code>Cost</code> phát hiện thống kê cũ; đo tốc độ thật bằng <code>Actual Time</code>.</li>
+                    <li><strong>2. <code>Actual Time × Loops</code>:</strong> Tổng thời gian thực của bước lặp.</li>
+                    <li><strong>3. <code>I/O Pages / Buffers</code>:</strong> Số trang đọc từ RAM cache vs từ đĩa.</li>
+                    <li><strong>4. <code>Rows Filtered / Examined</code>:</strong> Số dòng đọc thừa rồi bị lọc bỏ.</li>
+                  </ul>
+                </div>
+                <div class="demo-link-row">
+                  <span class="demo-pill-static"><svg class="ic" width="16" height="16"><use href="#ic-terminal" /></svg>psql: npm run demo:explain</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 01: Database</span>
+          <span>Phân tích truy vấn với EXPLAIN</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 10: TRANSACTION & ACID -->
+      <section class="slide slide-swiss" id="slide-8" data-title="Transaction & ACID">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>01. DATABASE · TRANSACTION &amp; ACID</span></div>
+          <span class="page-num">08 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1" style="margin-bottom: 12px;">
+            <div class="title-with-icon">
+              <span class="title-badge"><svg class="ic" width="32" height="32"><use href="#ic-tx" /></svg></span>
+              <h1 class="slide-title" data-editable>Transaction &amp; ACID</h1>
+            </div>
+          </div>
+
+          <div class="diagram-frame reveal d2" style="flex: 1; min-height: 0; padding: 18px 28px;">
+            <svg viewBox="0 0 1640 280" width="100%" height="100%" aria-label="Mô hình nguyên tử Transaction BEGIN COMMIT ROLLBACK">
+              <defs>
+                <marker id="arr08d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111" />
+                </marker>
+                <marker id="arr08o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+                </marker>
+                <marker id="arr08e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C" />
+                </marker>
+              </defs>
+
+              <rect x="24" y="80" width="186" height="120" fill="#111111" />
+              <use href="#ic-tx" x="103" y="98" width="28" height="28" style="color: #E63900;" />
+              <text x="117" y="168" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="24" font-weight="700">BEGIN</text>
+
+              <line x1="210" y1="140" x2="274" y2="140" stroke="#111111" stroke-width="3.5" marker-end="url(#arr08d)" />
+
+              <rect x="282" y="72" width="320" height="136" fill="#F6F6F4" stroke="#111111" stroke-width="2" />
+              <use href="#ic-db" x="552" y="88" width="34" height="34" style="color: #111111;" />
+              <text x="306" y="114" fill="#E63900" font-family="JetBrains Mono" font-size="17" font-weight="700">GHI 1</text>
+              <text x="306" y="160" fill="#111111" font-family="Nunito" font-size="22" font-weight="700">Cập nhật trạng thái task</text>
+
+              <line x1="602" y1="140" x2="666" y2="140" stroke="#111111" stroke-width="3.5" marker-end="url(#arr08d)" />
+
+              <rect x="674" y="72" width="320" height="136" fill="#F6F6F4" stroke="#111111" stroke-width="2" />
+              <use href="#ic-db" x="944" y="88" width="34" height="34" style="color: #111111;" />
+              <text x="698" y="114" fill="#E63900" font-family="JetBrains Mono" font-size="17" font-weight="700">GHI 2</text>
+              <text x="698" y="160" fill="#111111" font-family="Nunito" font-size="22" font-weight="700">Ghi lịch sử task_logs</text>
+
+              <path d="M 994 110 L 1106 66" fill="none" stroke="#0F766E" stroke-width="3.5" marker-end="url(#arr08o)" />
+              <rect x="1116" y="22" width="500" height="92" fill="#CCFBF1" stroke="#0F766E" stroke-width="2.5" />
+              <use href="#ic-check" x="1142" y="53" width="30" height="30" style="color: #0F766E;" />
+              <text x="1186" y="75" fill="#0F766E" font-family="JetBrains Mono" font-size="22" font-weight="700">COMMIT · Bền vững (WAL)</text>
+
+              <path d="M 994 170 L 1106 214" fill="none" stroke="#B91C1C" stroke-width="3.5" marker-end="url(#arr08e)" />
+              <rect x="1116" y="166" width="500" height="92" fill="#FEE2E2" stroke="#B91C1C" stroke-width="2.5" />
+              <use href="#ic-warn" x="1142" y="197" width="30" height="30" style="color: #B91C1C;" />
+              <text x="1186" y="219" fill="#B91C1C" font-family="JetBrains Mono" font-size="22" font-weight="700">ROLLBACK · Hủy sạch khi lỗi</text>
+            </svg>
+          </div>
+
+          <div class="four-col reveal d3" style="margin-top: 20px; flex: none;">
+            <div class="panel panel-clean" style="border: 1.5px solid var(--ink); border-left: 8px solid var(--accent); justify-content: space-between; gap: 14px; padding: 18px 20px;">
+              <div>
+                <p class="panel-label panel-head-ic" style="color: var(--accent); font-size: 16px;"><svg class="ic" width="19" height="19"><use href="#ic-tx" /></svg>A · ATOMICITY</p>
+                <p style="font-size: 19.5px; font-weight: 700; margin-top: 10px; line-height: 1.35;">All-or-nothing: được hết hoặc hủy sạch.</p>
+              </div>
+              <p class="mono" style="font-size: 14.5px; padding: 8px 12px; background: #FFF7ED; color: var(--accent); font-weight: 700;">Cơ chế: WAL + MVCC / Undo Log</p>
+            </div>
+
+            <div class="panel panel-clean" style="border: 1.5px solid var(--ink); border-left: 8px solid #111111; justify-content: space-between; gap: 14px; padding: 18px 20px;">
+              <div>
+                <p class="panel-label panel-head-ic" style="font-size: 16px;"><svg class="ic" width="19" height="19"><use href="#ic-check" /></svg>C · CONSISTENCY</p>
+                <p style="font-size: 19.5px; font-weight: 700; margin-top: 10px; line-height: 1.35;">Dữ liệu sau giao dịch luôn hợp lệ.</p>
+              </div>
+              <p class="mono" style="font-size: 14.5px; padding: 8px 12px; background: var(--surface); color: var(--ink); font-weight: 700;">Cơ chế: PK · FK · UQ · CHECK</p>
+            </div>
+
+            <!-- SPEAKER SCRIPT (I · ISOLATION): Nói thêm khi thuyết trình: Isolation có nhiều mức (Isolation Levels). Mức mặc định ở nhiều DB như PostgreSQL/SQL Server là Read Committed — chỉ chặn Dirty Read (đọc dữ liệu chưa commit), chưa tự chặn Lost Update khi hai request cùng đọc-sửa-ghi. Để chống Lost Update vẫn cần khóa tường minh (SELECT FOR UPDATE) hoặc Atomic Update (như Demo 06 / Slide 18). -->
+            <div class="panel panel-clean" style="border: 1.5px solid #0284C7; border-left: 8px solid #0284C7; background: #F0F9FF; justify-content: space-between; gap: 14px; padding: 18px 20px;">
+              <div>
+                <p class="panel-label panel-head-ic" style="color: #0284C7; font-size: 16px;"><svg class="ic" width="19" height="19"><use href="#ic-shield" /></svg>I · ISOLATION</p>
+                <p style="font-size: 19.5px; font-weight: 700; margin-top: 10px; line-height: 1.35;">Giao dịch chạy song song độc lập, không làm nhiễu nhau.</p>
+              </div>
+              <p class="mono" style="font-size: 14.5px; padding: 8px 12px; background: #E0F2FE; color: #0369A1; font-weight: 700;">Cơ chế: Isolation Levels · MVCC / Locks</p>
+            </div>
+
+            <div class="panel panel-ok" style="justify-content: space-between; gap: 14px; padding: 18px 20px;">
+              <div>
+                <p class="panel-label panel-head-ic" style="font-size: 16px;"><svg class="ic" width="19" height="19"><use href="#ic-db" /></svg>D · DURABILITY</p>
+                <p style="font-size: 19.5px; font-weight: 700; margin-top: 10px; line-height: 1.35;">Đã COMMIT thì mất điện vẫn còn.</p>
+              </div>
+              <p class="mono" style="font-size: 14.5px; padding: 8px 12px; background: #CCFBF1; color: var(--ok); font-weight: 700;">Cơ chế: WAL + fsync</p>
+            </div>
+          </div>
+
+          <div class="demo-link-row reveal d4" style="margin-top: 14px; justify-content: flex-end;">
+            <a class="demo-pill-link is-err" href="/demo.html?lesson=3&amp;step=rollback" target="_blank" rel="noopener">→ Demo 3.3 (Lỗi → ROLLBACK)</a>
+            <a class="demo-pill-link is-ok" href="/demo.html?lesson=3&amp;step=commitTx" target="_blank" rel="noopener">→ Demo 3.4 (COMMIT bền vững)</a>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 01: Database</span>
+          <span>Transaction &amp; 4 thuộc tính ACID</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 09: SECTION DIVIDER 02 API ARCHITECTURE -->
+      <section class="slide slide-swiss is-dark" id="slide-9" data-title="Phần 02: API Architecture">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>PHẦN 02 · BACKEND API ARCHITECTURE</span></div>
+          <span class="page-num">09 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="divider-layout">
+            <div class="reveal d1" style="border-left: 10px solid var(--accent); padding-left: 36px;">
+              <h1 class="divider-heading" style="font-size: 68px; margin-bottom: 0; line-height: 1.05;">Backend API<br />Architecture</h1>
+            </div>
+            <div class="reveal d2">
+              <div class="divider-items">
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>01</span><span style="display:flex;justify-content:space-between;align-items:center;">Request Lifecycle (Middleware → Handler → Response)<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-middleware" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>02</span><span style="display:flex;justify-content:space-between;align-items:center;">Input Validation (Fail Fast &amp; Strict Schema)<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-filter" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>03</span><span style="display:flex;justify-content:space-between;align-items:center;">Error Handling (Centralized Error Handler)<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-warn" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>04</span><span style="display:flex;justify-content:space-between;align-items:center;">Authentication: JWT + Refresh Token<svg class="ic" width="21" height="21"><use href="#logo-jwt" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>05</span><span style="display:flex;justify-content:space-between;align-items:center;">Authorization: RBAC &amp; Ownership<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-shield" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>06</span><span style="display:flex;justify-content:space-between;align-items:center;">Pagination: Offset vs Keyset (Base &amp; API)<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-pages" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>07</span><span style="display:flex;justify-content:space-between;align-items:center;">Caching với Cache-Aside Pattern<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-bolt" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>08</span><span style="display:flex;justify-content:space-between;align-items:center;">Background Job &amp; Message Queue<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-queue" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>09</span><span style="display:flex;justify-content:space-between;align-items:center;">4 Lỗi BE Thường Gặp &amp; Cách Phòng Tránh<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-warn" /></svg></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 02: Backend API Architecture</span>
+          <span>Kiến trúc ứng dụng &amp; Hệ thống</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 12: REQUEST LIFECYCLE -->
+      <section class="slide slide-swiss" id="slide-10" data-title="Request Lifecycle">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>02. API ARCHITECTURE · REQUEST LIFECYCLE</span></div>
+          <span class="page-num">10 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1">
+            <div class="title-with-icon">
+              <span class="title-badge"><svg class="ic" width="32" height="32"><use href="#ic-middleware" /></svg></span>
+              <h1 class="slide-title" data-editable>Request Lifecycle</h1>
+            </div>
+          </div>
+
+          <div class="diagram-frame reveal d2" style="flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 30px 28px;">
+            <svg viewBox="0 0 1640 420" width="100%" height="100%" aria-label="Luồng Request Lifecycle: Middleware Pipeline, Handler, Response và Error Boundary">
+              <defs>
+                <marker id="arr12pipe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111" />
+                </marker>
+              </defs>
+
+              <!-- PRE-HANDLER MIDDLEWARE PIPELINE CONTAINER (STAGES 1-3) -->
+              <rect x="10" y="12" width="974" height="296" fill="rgba(246, 246, 244, 0.4)" stroke="#E63900" stroke-width="2.5" stroke-dasharray="8 6" />
+              <rect x="10" y="12" width="974" height="38" fill="#111111" />
+              <text x="28" y="37" fill="#FFFFFF" font-family="JetBrains Mono" font-size="16" font-weight="700">MIDDLEWARE PIPELINE (TIỀN XỬ LÝ TRƯỚC HANDLER)</text>
+
+              <!-- Stage 1: Logging & Context -->
+              <rect x="26" y="66" width="286" height="226" fill="#FFFFFF" stroke="#111111" stroke-width="2.5" />
+              <use href="#ic-middleware" x="264" y="84" width="30" height="30" style="color: #111111;" />
+              <text x="44" y="108" fill="#E63900" font-family="JetBrains Mono" font-size="17" font-weight="700">1. LOGGING &amp; CONTEXT</text>
+              <text x="44" y="154" fill="#111111" font-family="Nunito" font-size="22" font-weight="700">Ghi nhận Request</text>
+              <text x="44" y="194" fill="#4A4A4A" font-family="Nunito" font-size="17">Gắn Request / Trace ID,</text>
+              <text x="44" y="222" fill="#4A4A4A" font-family="Nunito" font-size="17">ghi log &amp; đo latency</text>
+              <text x="44" y="262" fill="#0F766E" font-family="JetBrains Mono" font-size="15.5" font-weight="700">Quan sát &amp; Trace luồng</text>
+
+              <line x1="312" y1="179" x2="348" y2="179" stroke="#111111" stroke-width="3" marker-end="url(#arr12pipe)" />
+
+              <!-- Stage 2: Auth & Authz -->
+              <rect x="354" y="66" width="286" height="226" fill="#FFFFFF" stroke="#111111" stroke-width="2.5" />
+              <use href="#ic-shield" x="592" y="84" width="30" height="30" style="color: #111111;" />
+              <text x="372" y="108" fill="#E63900" font-family="JetBrains Mono" font-size="17" font-weight="700">2. AUTH &amp; AUTHZ</text>
+              <text x="372" y="154" fill="#111111" font-family="Nunito" font-size="22" font-weight="700">Xác thực &amp; Quyền</text>
+              <text x="372" y="194" fill="#4A4A4A" font-family="Nunito" font-size="17.5">Xác thực Token / Session</text>
+              <text x="372" y="222" fill="#4A4A4A" font-family="Nunito" font-size="17.5">&amp; kiểm tra vai trò truy cập</text>
+              <text x="372" y="262" fill="#B91C1C" font-family="JetBrains Mono" font-size="16" font-weight="700">Sai → chặn 401 / 403</text>
+
+              <line x1="640" y1="179" x2="676" y2="179" stroke="#111111" stroke-width="3" marker-end="url(#arr12pipe)" />
+
+              <!-- Stage 3: Input Validation -->
+              <rect x="682" y="66" width="286" height="226" fill="#FFF7ED" stroke="#E63900" stroke-width="2.8" />
+              <use href="#ic-filter" x="920" y="84" width="30" height="30" style="color: #E63900;" />
+              <text x="700" y="108" fill="#E63900" font-family="JetBrains Mono" font-size="17" font-weight="700">3. INPUT VALIDATION</text>
+              <text x="700" y="154" fill="#111111" font-family="Nunito" font-size="22" font-weight="700">Kiểm tra Schema</text>
+              <text x="700" y="194" fill="#4A4A4A" font-family="Nunito" font-size="17.5">Ép kiểu, kiểm tra định dạng</text>
+              <text x="700" y="222" fill="#4A4A4A" font-family="Nunito" font-size="17.5">&amp; từ chối trường lạ</text>
+              <text x="700" y="262" fill="#E63900" font-family="JetBrains Mono" font-size="16" font-weight="700">Fail Fast → 400 (0 SQL)</text>
+
+              <line x1="968" y1="179" x2="1024" y2="179" stroke="#111111" stroke-width="3" marker-end="url(#arr12pipe)" />
+
+              <!-- Stage 4: Handler -->
+              <rect x="1030" y="66" width="276" height="226" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.5" />
+              <use href="#ic-server" x="1258" y="84" width="30" height="30" style="color: #0F766E;" />
+              <text x="1048" y="108" fill="#0F766E" font-family="JetBrains Mono" font-size="17" font-weight="700">4. HANDLER</text>
+              <text x="1048" y="154" fill="#111111" font-family="Nunito" font-size="22" font-weight="700">Business Logic</text>
+              <text x="1048" y="194" fill="#4A4A4A" font-family="Nunito" font-size="17.5">Controller &amp; Service</text>
+              <text x="1048" y="222" fill="#4A4A4A" font-family="Nunito" font-size="17.5">Xử lý nghiệp vụ &amp; DB</text>
+              <text x="1048" y="262" fill="#0F766E" font-family="Nunito" font-size="17" font-weight="700">Chỉ nhận dữ liệu sạch</text>
+
+              <line x1="1306" y1="179" x2="1344" y2="179" stroke="#111111" stroke-width="3" marker-end="url(#arr12pipe)" />
+
+              <!-- Stage 5: Response & Error Boundary -->
+              <rect x="1350" y="66" width="280" height="226" fill="#111111" />
+              <use href="#ic-check" x="1582" y="84" width="30" height="30" style="color: #38BDF8;" />
+              <text x="1368" y="108" fill="#38BDF8" font-family="JetBrains Mono" font-size="17" font-weight="700">5. RESPONSE &amp; ERROR</text>
+              <text x="1368" y="154" fill="#FFFFFF" font-family="Nunito" font-size="22" font-weight="700">Đóng gói đồng nhất</text>
+              <text x="1368" y="194" fill="#E5E5E5" font-family="Nunito" font-size="17">Chuẩn JSON thành công</text>
+              <text x="1368" y="222" fill="#A3A3A3" font-family="Nunito" font-size="17">hoặc Centralized Error</text>
+              <text x="1368" y="262" fill="#38BDF8" font-family="JetBrains Mono" font-size="15.5" font-weight="700">Ẩn stack trace lỗi 500</text>
+
+              <!-- Bottom summary bar -->
+              <rect x="10" y="336" width="1620" height="60" fill="#F6F6F4" stroke="#DFDFDD" stroke-width="2" />
+              <text x="820" y="373" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="18.5" font-weight="700">Middleware Pipeline (Logging, Auth, Validation) bảo vệ lớp biên để Handler tập trung hoàn toàn vào nghiệp vụ</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 02: Backend API Architecture</span>
+          <span>Request Lifecycle (Middleware → Handler → Response/Error)</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 13: INPUT VALIDATION -->
+      <section class="slide slide-swiss" id="slide-11" data-title="Input Validation">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>02. API ARCHITECTURE · INPUT VALIDATION</span></div>
+          <span class="page-num">11 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1">
+            <div class="title-with-icon">
+              <span class="title-badge"><svg class="ic" width="32" height="32"><use href="#ic-filter" /></svg></span>
+              <h1 class="slide-title" data-editable>Input Validation</h1>
+            </div>
+          </div>
+
+          <div class="panel panel-err reveal d2" style="flex: 1; padding: 36px 42px; justify-content: space-between; gap: 22px;">
+            <div>
+              <p class="panel-label panel-head-ic" style="font-size: 20px;"><svg class="ic" width="24" height="24"><use href="#ic-filter" /></svg>INPUT VALIDATION (FAIL FAST TẠI LỚP BIÊN)</p>
+              <ul class="bullet-list" style="margin-top: 26px; gap: 22px;">
+                <li style="font-size: 26px;"><strong>Chặn tại lớp biên:</strong> Kiểm tra kiểu, định dạng &amp; ép kiểu ngay ở Validation Middleware trước khi chạm DB.</li>
+                <li style="font-size: 26px;"><strong>Strict Schema / Allowlist (Reject Unknown Fields):</strong> Từ chối mọi trường lạ — chống lỗ hổng <em>Mass Assignment</em>.</li>
+                <li style="font-size: 26px;"><strong>Lỗi theo từng ô:</strong> Trả <code>details[{ field, message }]</code> để Frontend hiển thị đúng chỗ.</li>
+              </ul>
+            </div>
+
+            <div class="mono" style="background: #FFFFFF; border: 2px solid #B91C1C; padding: 20px 26px; font-size: 19px; line-height: 1.65; color: #111111;">
+              <div style="color: #B91C1C; font-weight: 700;">POST /api/v1/auth/register   { "email": "u@a.com", "role": "ADMIN" }</div>
+              <div>→ <strong>400 VALIDATION_ERROR</strong> · Unrecognized key: <code>'role'</code> (0 câu SQL chạy)</div>
+            </div>
+
+            <div class="demo-link-row">
+              <a class="demo-pill-link is-err" href="/demo.html?lesson=1&amp;step=invalid" target="_blank" rel="noopener">→ Demo 1.1 (Sai format · 400)</a>
+              <a class="demo-pill-link is-err" href="/demo.html?lesson=1&amp;step=attack" target="_blank" rel="noopener">→ Demo 1.2 (Chèn role · 400)</a>
+            </div>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 02: Backend API Architecture</span>
+          <span>Input Validation (Fail Fast)</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 14: ERROR HANDLING -->
+      <section class="slide slide-swiss" id="slide-12" data-title="Error Handling">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>02. API ARCHITECTURE · ERROR HANDLING</span></div>
+          <span class="page-num">12 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1">
+            <div class="title-with-icon">
+              <span class="title-badge"><svg class="ic" width="32" height="32"><use href="#ic-warn" /></svg></span>
+              <h1 class="slide-title" data-editable>Error Handling</h1>
+            </div>
+          </div>
+
+          <div class="panel panel-clean reveal d2" style="flex: 1; border: 1.5px solid var(--ink); border-left: 8px solid #111111; padding: 36px 42px; justify-content: space-between; gap: 22px;">
+            <div>
+              <p class="panel-label panel-head-ic" style="font-size: 20px;"><svg class="ic" width="24" height="24"><use href="#ic-warn" /></svg>ERROR HANDLING TẬP TRUNG (CENTRALIZED ERROR HANDLER)</p>
+              <ul class="bullet-list" style="margin-top: 26px; gap: 22px;">
+                <li style="font-size: 26px;"><strong>1 Khung JSON duy nhất:</strong> Gom mọi lỗi Validation, Business &amp; Hệ thống về 1 điểm xử lý chung.</li>
+                <li style="font-size: 26px;"><strong>Ánh xạ lỗi DB/hạ tầng sang HTTP chuẩn:</strong> <code>Unique Violation → 409 Conflict</code> · <code>Not Found → 404</code>.</li>
+                <li style="font-size: 26px;"><strong>Ẩn chi tiết nội bộ:</strong> Lỗi <code>500</code> chỉ ghi Server log, không lộ SQL &amp; stack trace ra Client.</li>
+              </ul>
+            </div>
+
+            <div class="mono" style="background: var(--surface); border: 2px solid var(--ink); padding: 20px 26px; font-size: 19px; line-height: 1.65; color: #111111;">
+              <div style="color: var(--ok); font-weight: 700;">// Chuẩn JSON thống nhất từ Error Handler</div>
+              <div>{ "success": false, "statusCode": 409, "errorCode": "RESOURCE_CONFLICT", "message": "..." }</div>
+            </div>
+
+            <div class="demo-link-row">
+              <a class="demo-pill-link is-ok" href="/demo.html?lesson=1&amp;step=valid" target="_blank" rel="noopener">→ Demo 1.3 (Đăng ký hợp lệ · 201)</a>
+              <a class="demo-pill-link is-err" href="/demo.html?lesson=1&amp;step=conflict" target="_blank" rel="noopener">→ Demo 1.4 (Trùng email · 409)</a>
+            </div>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 02: Backend API Architecture</span>
+          <span>Error Handling tập trung</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 13: AUTHENTICATION (JWT + REFRESH TOKEN) -->
+      <section class="slide slide-swiss" id="slide-13" data-title="JWT + Refresh Token">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>02. API ARCHITECTURE · AUTHENTICATION</span></div>
+          <span class="page-num">13 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1" style="margin-bottom: 20px;">
+            <div class="title-with-icon">
+              <span class="title-badge"><svg class="ic" width="34" height="34"><use href="#logo-jwt" /></svg></span>
+              <h1 class="slide-title" data-editable>JWT + Refresh Token</h1>
+            </div>
+          </div>
+
+          <div class="two-col" style="flex: 1; min-height: 0; gap: 34px;">
+            <div class="panel panel-clean reveal d2" style="border: 1.5px solid var(--ink); border-left: 8px solid #111111; padding: 24px 28px; justify-content: space-between;">
+              <div>
+                <p class="panel-label panel-head-ic" style="color: var(--ink); font-size: 18px;"><svg class="ic" width="24" height="24"><use href="#logo-jwt" /></svg>BẢNG 1 · ACCESS TOKEN (STATELESS JWT)</p>
+                <table class="swiss-table is-roomy" style="font-size: 20px; margin-top: 16px;">
+                  <thead>
+                    <tr>
+                      <th style="width: 26%;">Đặc điểm</th>
+                      <th>Cơ chế &amp; Đặc tính</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Vai trò</strong></td>
+                      <td>Đính kèm header <code>Authorization: Bearer</code> trên mọi Request để xác định danh tính (<code>sub</code>, <code>role</code>).</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Xác thực</strong></td>
+                      <td>Auth Middleware verify chữ ký trực tiếp (HMAC secret / RSA public key) — <strong>0 lượt tra cứu kho lưu</strong>.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Thời hạn</strong></td>
+                      <td><strong>Ngắn hạn</strong> (VD 5–15 phút) nhằm giảm thiểu rủi ro nếu token bị lộ.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Thu hồi</strong></td>
+                      <td><strong>Không thể thu hồi</strong> trước thời điểm hết hạn vì Server không lưu trạng thái.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="mono" style="font-size: 15.5px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--rule); color: var(--ink); font-weight: 700;">Ưu tiên tốc độ: Kiểm tra chữ ký ngay tại Auth Middleware (0 lượt truy vấn DB)</p>
+            </div>
+
+            <div class="panel panel-ok reveal d3" style="padding: 24px 28px; justify-content: space-between;">
+              <div>
+                <p class="panel-label panel-head-ic" style="font-size: 18px;"><svg class="ic" width="24" height="24" style="color: var(--ok);"><use href="#ic-lock" /></svg>BẢNG 2 · REFRESH TOKEN (STATEFUL)</p>
+                <table class="swiss-table is-roomy" style="font-size: 20px; margin-top: 16px;">
+                  <thead>
+                    <tr>
+                      <th style="width: 26%;">Đặc điểm</th>
+                      <th>Cơ chế &amp; Đặc tính</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Vai trò</strong></td>
+                      <td>Chỉ gửi tới endpoint <code>/auth/refresh</code> hoặc <code>/logout</code> để cấp lại Access Token mới.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Lưu trữ</strong></td>
+                      <td>Lưu mã băm (<strong>hash</strong>) phía Server trên <strong>RAM / Redis</strong> (tốc độ cao) hoặc <strong>Database</strong> (bền vững).</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Thời hạn</strong></td>
+                      <td><strong>Dài hạn</strong> (VD 7–30 ngày) giúp duy trì phiên đăng nhập ổn định cho người dùng.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Thu hồi</strong></td>
+                      <td><strong>Thu hồi chủ động tức thì</strong> khi Logout, xoay vòng (Rotation) hoặc phát hiện bất thường.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="mono" style="font-size: 15.5px; padding: 10px 14px; background: #CCFBF1; color: var(--ok); font-weight: 700;">Ưu tiên kiểm soát: Khóa được phiên ngay khi cần (Stateful Store)</p>
+            </div>
+          </div>
+
+          <div class="demo-link-row reveal d4" style="margin-top: 16px;">
+            <a class="demo-pill-link" href="/demo.html?lesson=2&amp;step=login" target="_blank" rel="noopener">→ Demo 2.1 (Login Member)</a>
+            <a class="demo-pill-link is-ok" href="/demo.html?lesson=2&amp;step=rotate" target="_blank" rel="noopener">→ Demo 2.4 (Rotate)</a>
+            <a class="demo-pill-link is-err" href="/demo.html?lesson=2&amp;step=reuse" target="_blank" rel="noopener">→ Demo 2.5 (Reuse → 401)</a>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 02: Backend API Architecture</span>
+          <span>Authentication · Access Token &amp; Refresh Token</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 16: AUTHORIZATION (RBAC & OWNERSHIP) -->
+      <section class="slide slide-swiss" id="slide-14" data-title="Role-Based Authorization">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>02. API ARCHITECTURE · AUTHORIZATION</span></div>
+          <span class="page-num">14 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1">
+            <div class="title-with-icon">
+              <span class="title-badge"><svg class="ic" width="32" height="32"><use href="#ic-shield" /></svg></span>
+              <h1 class="slide-title" data-editable>Role-Based Authorization</h1>
+            </div>
+          </div>
+
+          <div class="panel panel-clean reveal d2" style="flex: 1; border: 1.5px solid var(--ink); padding: 28px 34px; justify-content: space-between; gap: 18px;">
+            <p class="panel-label panel-head-ic" style="color: var(--ok); font-size: 19px;"><svg class="ic" width="22" height="22"><use href="#ic-shield" /></svg>AUTHORIZATION — MÔ HÌNH PHÂN QUYỀN 2 LỚP (RBAC &amp; OWNERSHIP)</p>
+
+            <div style="display: flex; flex-direction: column; gap: 22px; flex: 1; justify-content: center;">
+              <div style="background: #F6F6F4; border: 2px solid #111111; border-left: 10px solid #E63900; padding: 28px 34px;">
+                <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
+                  <svg class="ic" width="32" height="32" style="color: #E63900;"><use href="#ic-shield" /></svg>
+                  <span class="mono" style="font-size: 22px; font-weight: 700; color: #E63900;">LỚP 1 — ROLE-BASED ACCESS CONTROL (RBAC)</span>
+                </div>
+                <p style="font-size: 24px; color: #111111; margin: 0 0 8px;">Kiểm tra theo vai trò (Role): ai được phép gọi nhóm chức năng nào (<code>ADMIN</code>, <code>MANAGER</code>, <code>MEMBER</code>).</p>
+                <p style="font-size: 21px; color: #4A4A4A; margin: 0;">Thực hiện sớm tại tầng <strong>Authorization Middleware</strong> trước khi đi sâu vào xử lý dữ liệu — không hợp lệ trả ngay <code>403 Forbidden</code>.</p>
+              </div>
+
+              <div style="background: #F0FDFA; border: 2px solid #0F766E; border-left: 10px solid #0F766E; padding: 28px 34px;">
+                <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
+                  <svg class="ic" width="32" height="32" style="color: #0F766E;"><use href="#ic-user-check" /></svg>
+                  <span class="mono" style="font-size: 22px; font-weight: 700; color: #0F766E;">LỚP 2 — OWNERSHIP CHECK (QUYỀN SỞ HỮU)</span>
+                </div>
+                <p style="font-size: 24px; color: #111111; margin: 0 0 8px;">Kiểm tra bản ghi mục tiêu có đúng thuộc về người đang gọi hay không (<code>task.assigneeId === user.id</code>).</p>
+                <p style="font-size: 21px; color: #B91C1C; font-weight: 700; margin: 0;">Ngăn chặn lỗ hổng IDOR (đúng Role nhưng xem hoặc sửa trái phép dữ liệu của người khác).</p>
+              </div>
+            </div>
+
+            <div class="demo-link-row">
+              <a class="demo-pill-link is-err" href="/demo.html?lesson=2&amp;step=forbidden" target="_blank" rel="noopener">→ Demo 2.2 (RBAC · 403)</a>
+              <a class="demo-pill-link is-err" href="/demo.html?lesson=2&amp;step=ownership" target="_blank" rel="noopener">→ Demo 2.3 (Ownership · 403)</a>
+            </div>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 02: Backend API Architecture</span>
+          <span>Authorization · RBAC &amp; Ownership</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 15: PAGINATION (BASE MECHANISMS VS API PROTOCOLS) -->
+      <section class="slide slide-swiss" id="slide-15" data-title="Pagination">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>02. API ARCHITECTURE · PAGINATION</span></div>
+          <span class="page-num">15 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1" style="margin-bottom: 16px;">
+            <div class="title-with-icon">
+              <span class="title-badge"><svg class="ic" width="32" height="32"><use href="#ic-pages" /></svg></span>
+              <h1 class="slide-title" data-editable>Pagination: Offset vs Keyset</h1>
+            </div>
+          </div>
+
+          <div class="two-col reveal d2" style="flex: 1; min-height: 0; gap: 36px;">
+            <div class="panel panel-err" style="padding: 24px 28px; justify-content: space-between;">
+              <div>
+                <p class="panel-label">CƠ CHẾ NỀN 01 · ĐẾM VÀ BỎ QUA</p>
+                <h2 class="panel-title" style="margin-top: 6px; color: var(--err);">Offset-based</h2>
+                <div class="mono" style="margin-top: 14px; padding: 10px 14px; background: #FFFFFF; border: 1.5px solid var(--err); font-size: 17px; font-weight: 700; color: #111111;">
+                  LIMIT 20 OFFSET 39980
+                </div>
+                <ul class="bullet-list" style="margin-top: 18px; gap: 14px;">
+                  <li style="font-size: 21px;"><strong>Cách chạy:</strong> Quét và bỏ qua <code>N</code> dòng đầu trước khi trả kết quả.</li>
+                  <li style="font-size: 21px;"><strong>Hiệu năng:</strong> Càng về trang sâu càng chậm (<code>O(N)</code>), tốn công đọc thừa.</li>
+                  <li style="font-size: 21px;"><strong>Ổn định:</strong> Dễ trùng hoặc sót dòng khi có thêm/xóa (<em>Page Drift</em>).</li>
+                </ul>
+              </div>
+              <p class="mono" style="font-size: 15.5px; padding: 9px 14px; background: #FEE2E2; color: var(--err); font-weight: 700;">Hợp bảng ít trang, cần nhảy tới trang bất kỳ</p>
+            </div>
+
+            <div class="panel panel-ok" style="padding: 24px 28px; justify-content: space-between;">
+              <div>
+                <p class="panel-label">CƠ CHẾ NỀN 02 · NEO KHÓA TRÊN INDEX</p>
+                <h2 class="panel-title" style="margin-top: 6px; color: var(--ok);">Keyset / Seek</h2>
+                <div class="mono" style="margin-top: 14px; padding: 10px 14px; background: #FFFFFF; border: 1.5px solid var(--ok); font-size: 17px; font-weight: 700; color: #111111;">
+                  WHERE (created_at, id) &lt; (?, ?) LIMIT 20
+                </div>
+                <ul class="bullet-list" style="margin-top: 18px; gap: 14px;">
+                  <li style="font-size: 21px;"><strong>Cách chạy:</strong> Neo theo khóa bản ghi cuối để nhảy thẳng trên B-Tree Index.</li>
+                  <li style="font-size: 21px;"><strong>Hiệu năng:</strong> Tốc độ ổn định (<code>O(log N)</code>) dù ở trang đầu hay trang 10.000.</li>
+                  <li style="font-size: 21px;"><strong>Ổn định:</strong> Không trùng/sót dòng dù dữ liệu thay đổi liên tục.</li>
+                </ul>
+              </div>
+              <p class="mono" style="font-size: 15.5px; padding: 9px 14px; background: #CCFBF1; color: var(--ok); font-weight: 700;">Hợp danh sách lớn, feed cuộn liên tục (Infinite Scroll)</p>
+            </div>
+          </div>
+
+          <div class="panel panel-clean reveal d3" style="margin-top: 18px; flex: none; border: 1.5px solid var(--ink); border-left: 8px solid #111111; padding: 18px 26px; gap: 10px;">
+            <p class="panel-label" style="color: #111111; font-size: 16px;">LỚP GIAO TIẾP API / UI (CÁCH GỌI TỪ CLIENT ĐÈ LÊN 2 CƠ CHẾ GỐC)</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 36px;">
+              <div style="font-size: 20px; line-height: 1.4;">
+                <strong style="color: var(--warn);">Page-based</strong> (<code>?page=2000&amp;limit=20</code>) — Giao diện số trang UI; bên dưới dịch về <strong>Offset</strong> (<code>(page - 1) × limit</code>).
+              </div>
+              <div style="font-size: 20px; line-height: 1.4;">
+                <strong style="color: var(--ok);">Cursor-based</strong> (<code>?cursor=eyJ...&amp;limit=20</code>) — Token <code>nextCursor</code> ẩn cấu trúc DB; bên dưới thường cài bằng <strong>Keyset</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 02: Backend API Architecture</span>
+          <span>Cơ chế nền (Offset vs Keyset) &amp; Lớp giao tiếp API (Page · Cursor)</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 18: REDIS CACHE-ASIDE -->
+      <section class="slide slide-swiss" id="slide-16" data-title="Redis Cache">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>02. API ARCHITECTURE · CACHING</span></div>
+          <span class="page-num">16 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1">
+            <div class="title-with-icon">
+              <span class="title-badge"><svg class="ic" width="34" height="34"><use href="#logo-redis" /></svg></span>
+              <h1 class="slide-title" data-editable>Cache Redis</h1>
+            </div>
+          </div>
+
+          <div class="diagram-frame reveal d2" style="flex: 1; padding: 14px 24px;">
+            <svg viewBox="0 0 1640 560" width="100%" height="100%" aria-label="Luồng kiến trúc Redis Cache-Aside giữa API, Redis và PostgreSQL">
+              <defs>
+                <marker id="arr16g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+                </marker>
+                <marker id="arr16w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706" />
+                </marker>
+                <marker id="arr16b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#336791" />
+                </marker>
+                <marker id="arr16r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#E63900" />
+                </marker>
+              </defs>
+
+              <!-- TOP ACTORS -->
+              <rect x="40" y="10" width="340" height="86" fill="#FFFFFF" stroke="#111111" stroke-width="2.5" />
+              <use href="#ic-server" x="58" y="29" width="48" height="48" style="color: #111111;" />
+              <text x="122" y="49" fill="#111111" font-family="JetBrains Mono" font-size="20" font-weight="700">API SERVER</text>
+              <text x="122" y="76" fill="#4A4A4A" font-family="Nunito" font-size="16">Backend Application</text>
+
+              <rect x="650" y="10" width="340" height="86" fill="#FEF2F2" stroke="#DC382D" stroke-width="2.5" />
+              <use href="#logo-redis" x="668" y="29" width="48" height="48" />
+              <text x="732" y="49" fill="#B91C1C" font-family="JetBrains Mono" font-size="20" font-weight="700">REDIS CACHE</text>
+              <text x="732" y="76" fill="#4A4A4A" font-family="Nunito" font-size="16">Bộ nhớ RAM tốc độ cao</text>
+
+              <rect x="1260" y="10" width="340" height="86" fill="#F0F9FF" stroke="#336791" stroke-width="2.5" />
+              <use href="#ic-db" x="1278" y="29" width="48" height="48" style="color: #1E3A5F;" />
+              <text x="1342" y="49" fill="#1E3A5F" font-family="JetBrains Mono" font-size="20" font-weight="700">PRIMARY DATABASE</text>
+              <text x="1342" y="76" fill="#4A4A4A" font-family="Nunito" font-size="16">Dữ liệu gốc trên đĩa</text>
+
+              <!-- LIFELINES -->
+              <line x1="210" y1="96" x2="210" y2="552" stroke="#111111" stroke-width="2" stroke-dasharray="6 5" />
+              <line x1="820" y1="96" x2="820" y2="552" stroke="#DC382D" stroke-width="2" stroke-dasharray="6 5" />
+              <line x1="1430" y1="96" x2="1430" y2="552" stroke="#336791" stroke-width="2" stroke-dasharray="6 5" />
+
+              <!-- LANE 1: CACHE HIT -->
+              <rect x="20" y="112" width="1600" height="114" fill="#F0FDFA" fill-opacity="0.72" stroke="#0F766E" stroke-width="2" />
+              <text x="40" y="138" fill="#0F766E" font-family="JetBrains Mono" font-size="17" font-weight="700">1. CACHE HIT (ĐỌC THẲNG TỪ RAM)</text>
+
+              <line x1="214" y1="168" x2="812" y2="168" stroke="#0F766E" stroke-width="3" marker-end="url(#arr16g)" />
+              <text x="515" y="160" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="15.5" font-weight="700">1. GET project:stats:1</text>
+
+              <line x1="814" y1="206" x2="218" y2="206" stroke="#0F766E" stroke-width="3" marker-end="url(#arr16g)" />
+              <text x="515" y="198" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono" font-size="15.5" font-weight="700">2. HIT → Trả JSON ngay (~0.5ms)</text>
+
+              <rect x="1110" y="148" width="470" height="58" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5" />
+              <use href="#ic-bolt" x="1126" y="164" width="26" height="26" style="color: #0F766E;" />
+              <text x="1162" y="183" fill="#0F766E" font-family="Nunito" font-size="18" font-weight="700">Bỏ qua hoàn toàn Database (0 câu SQL)</text>
+
+              <!-- LANE 2: CACHE MISS -->
+              <rect x="20" y="240" width="1600" height="184" fill="#FFFBEB" fill-opacity="0.8" stroke="#D97706" stroke-width="2" />
+              <text x="40" y="266" fill="#92400E" font-family="JetBrains Mono" font-size="17" font-weight="700">2. CACHE MISS (CHƯA CÓ TRONG CACHE · APP TỰ ĐIỀU PHỐI)</text>
+
+              <line x1="214" y1="298" x2="812" y2="298" stroke="#D97706" stroke-width="2.5" marker-end="url(#arr16w)" />
+              <text x="515" y="290" text-anchor="middle" fill="#92400E" font-family="JetBrains Mono" font-size="15" font-weight="700">1. GET key → (nil) [MISS]</text>
+
+              <line x1="214" y1="332" x2="1422" y2="332" stroke="#336791" stroke-width="2.5" marker-end="url(#arr16b)" />
+              <text x="1120" y="324" text-anchor="middle" fill="#1E3A5F" font-family="JetBrains Mono" font-size="15" font-weight="700">2. Query dữ liệu gốc từ DB</text>
+
+              <line x1="1422" y1="366" x2="218" y2="366" stroke="#336791" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arr16b)" />
+              <text x="1120" y="358" text-anchor="middle" fill="#1E3A5F" font-family="JetBrains Mono" font-size="15" font-weight="700">3. Trả kết quả về App</text>
+
+              <line x1="214" y1="400" x2="812" y2="400" stroke="#D97706" stroke-width="2.5" marker-end="url(#arr16w)" />
+              <text x="515" y="392" text-anchor="middle" fill="#92400E" font-family="JetBrains Mono" font-size="15" font-weight="700">4. SETEX lưu vào Cache (TTL 60s)</text>
+
+              <!-- LANE 3: CACHE INVALIDATION -->
+              <rect x="20" y="438" width="1600" height="114" fill="#FEF2F2" fill-opacity="0.78" stroke="#E63900" stroke-width="2" />
+              <text x="40" y="464" fill="#E63900" font-family="JetBrains Mono" font-size="17" font-weight="700">3. CACHE INVALIDATION (XÓA KEY KHI DỮ LIỆU GỐC THAY ĐỔI)</text>
+
+              <line x1="214" y1="496" x2="1422" y2="496" stroke="#E63900" stroke-width="3" marker-end="url(#arr16r)" />
+              <text x="1120" y="488" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="15" font-weight="700">1. INSERT / UPDATE &amp; COMMIT thành công</text>
+
+              <line x1="214" y1="532" x2="812" y2="532" stroke="#B91C1C" stroke-width="3" marker-end="url(#arr16r)" />
+              <text x="515" y="524" text-anchor="middle" fill="#B91C1C" font-family="JetBrains Mono" font-size="15" font-weight="700">2. DEL key cũ → lần đọc sau tự tính lại</text>
+            </svg>
+          </div>
+
+          <div class="demo-link-row reveal d3" style="margin-top: 12px; justify-content: flex-end;">
+            <a class="demo-pill-link is-ghost" href="/demo.html?lesson=3&amp;step=stats1" target="_blank" rel="noopener">→ Demo 3.1 (MISS)</a>
+            <a class="demo-pill-link is-ok" href="/demo.html?lesson=3&amp;step=stats2" target="_blank" rel="noopener">→ Demo 3.2 (HIT · 0 SQL)</a>
+            <a class="demo-pill-link" href="/demo.html?lesson=3&amp;step=commitTx" target="_blank" rel="noopener">→ Demo 3.4 (COMMIT + DEL Cache)</a>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 02: Backend API Architecture</span>
+          <span>Caching với Redis Cache-Aside</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 19: BACKGROUND JOB & MESSAGE QUEUE -->
+      <section class="slide slide-swiss" id="slide-17" data-title="Background Job">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>02. API ARCHITECTURE · BACKGROUND JOB</span></div>
+          <span class="page-num">17 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1">
+            <div class="title-with-icon">
+              <span class="title-badge"><svg class="ic" width="32" height="32"><use href="#ic-queue" /></svg></span>
+              <h1 class="slide-title" data-editable>Background Job &amp; Message Queue</h1>
+            </div>
+          </div>
+
+          <div class="diagram-frame reveal d2" style="flex: 1; padding: 30px 26px;">
+            <svg viewBox="0 0 1640 340" width="100%" height="100%" aria-label="Kiến trúc Producer Queue Worker">
+              <defs>
+                <marker id="arr19a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111" />
+                </marker>
+                <marker id="arr19b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+                </marker>
+              </defs>
+
+              <rect x="20" y="24" width="465" height="292" fill="#F6F6F4" stroke="#111111" stroke-width="2.5" />
+              <rect x="20" y="24" width="465" height="54" fill="#111111" />
+              <use href="#ic-server" x="36" y="37" width="28" height="28" style="color: #FFFFFF;" />
+              <text x="76" y="58" fill="#FFFFFF" font-family="JetBrains Mono" font-size="19" font-weight="700">1. PRODUCER (API SERVER)</text>
+              <text x="46" y="118" fill="#111111" font-family="Nunito" font-size="20" font-weight="700">Nhận tác vụ nặng → đẩy thông điệp</text>
+              <text x="46" y="148" fill="#111111" font-family="Nunito" font-size="20" font-weight="700">vào hàng đợi xử lý ngầm</text>
+              <rect x="46" y="178" width="413" height="110" fill="#CCFBF1" stroke="#0F766E" stroke-width="2.2" />
+              <use href="#ic-bolt" x="62" y="196" width="24" height="24" style="color: #0F766E;" />
+              <text x="94" y="216" fill="#0F766E" font-family="JetBrains Mono" font-size="19" font-weight="700">Trả ngay 202 Accepted + jobId</text>
+              <text x="64" y="258" fill="#111111" font-family="Nunito" font-size="17.5">Giải phóng HTTP thread, Client không bị Timeout</text>
+
+              <line x1="485" y1="170" x2="555" y2="170" stroke="#111111" stroke-width="3.2" marker-end="url(#arr19a)" />
+
+              <rect x="562" y="38" width="466" height="264" fill="#FFF7ED" stroke="#E63900" stroke-width="2.8" />
+              <use href="#ic-queue" x="588" y="64" width="32" height="32" style="color: #E63900;" />
+              <text x="632" y="88" fill="#E63900" font-family="JetBrains Mono" font-size="20" font-weight="700">2. MESSAGE QUEUE (BROKER)</text>
+              <text x="588" y="142" fill="#111111" font-family="Nunito" font-size="19.5">• Đệm tải (Buffer) khi traffic tăng đột biến</text>
+              <text x="588" y="186" fill="#111111" font-family="Nunito" font-size="19.5">• Tự động Retry + Exponential Backoff</text>
+              <text x="588" y="230" fill="#111111" font-family="Nunito" font-size="19.5">• Hỏng quá N lần đưa vào Dead Letter Queue</text>
+              <text x="588" y="274" fill="#4A4A4A" font-family="JetBrains Mono" font-size="16" font-weight="700">Công cụ: Redis/BullMQ · RabbitMQ · AWS SQS</text>
+
+              <line x1="1028" y1="170" x2="1098" y2="170" stroke="#0F766E" stroke-width="3.2" marker-end="url(#arr19b)" />
+
+              <rect x="1105" y="24" width="515" height="292" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.5" />
+              <rect x="1105" y="24" width="515" height="54" fill="#0F766E" />
+              <use href="#ic-gear" x="1121" y="37" width="28" height="28" style="color: #FFFFFF;" />
+              <text x="1161" y="58" fill="#FFFFFF" font-family="JetBrains Mono" font-size="19" font-weight="700">3. WORKER POOL (TIẾN TRÌNH RIÊNG)</text>
+              <text x="1131" y="122" fill="#111111" font-family="Nunito" font-size="19.5">• Chạy ngầm độc lập với luồng phục vụ HTTP</text>
+              <text x="1131" y="168" fill="#111111" font-family="Nunito" font-size="19.5">• Scale số lượng Worker riêng theo độ dài Queue</text>
+              <text x="1131" y="214" fill="#111111" font-family="Nunito" font-size="19.5">• Cập nhật tiến độ DB hoặc bắn Webhook khi xong</text>
+              <text x="1131" y="274" fill="#0F766E" font-family="JetBrains Mono" font-size="17" font-weight="700">Crash không làm sập API đang nhận Request</text>
+            </svg>
+          </div>
+
+          <div class="demo-link-row reveal d3" style="margin-top: 14px; justify-content: flex-end;">
+            <a class="demo-pill-link is-ok" href="/demo.html?lesson=4&amp;step=export" target="_blank" rel="noopener">→ Demo 4.1 (Export CSV · 202 + Worker Retry)</a>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 02: Backend API Architecture</span>
+          <span>Background Job &amp; Message Queue</span>
+        </footer>
+      </section>
+      <!-- SLIDE 18: 4 COMMON BACKEND PITFALLS -->
+      <section class="slide slide-swiss" id="slide-18" data-title="4 Lỗi BE Thường Gặp">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot is-ok"></span><span>02. BACKEND THỰC CHIẾN · 4 LỖI BE THƯỜNG GẶP</span></div>
+          <span class="page-num">18 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1" style="margin-bottom: 18px;">
+            <div class="title-with-icon">
+              <span class="title-badge" style="border-color: var(--err); color: var(--err);"><svg class="ic" width="32" height="32"><use href="#ic-warn" /></svg></span>
+              <h1 class="slide-title" data-editable>4 Lỗi BE Thường Gặp</h1>
+            </div>
+          </div>
+
+          <div class="grid-2x2" style="gap: 24px;">
+            <div class="panel panel-err reveal d1" style="padding: 22px 26px; justify-content: space-between;">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <p class="panel-label" style="color: var(--err);">01 · HIỆU NĂNG TRUY VẤN</p>
+                  <svg class="ic" width="24" height="24" style="color: var(--err);"><use href="#ic-loop" /></svg>
+                </div>
+                <h2 class="panel-title" style="margin-top: 6px;">1. N+1 Query</h2>
+                <ul class="bullet-list" style="margin-top: 12px; gap: 8px;">
+                  <li style="font-size: 20px;"><strong>Nguyên nhân:</strong> Gọi SQL/ORM bên trong vòng lặp <code>for/map</code> thay vì gom bằng <code>WHERE IN</code> / <code>JOIN</code>.</li>
+                  <li style="font-size: 20px;"><strong>Hậu quả:</strong> 1 API phình thành <code>1 + N</code> lượt qua mạng (41 SQL thay vì 2 SQL).</li>
+                </ul>
+              </div>
+              <div class="demo-link-row">
+                <a class="demo-pill-link is-err" href="/demo.html?lesson=5&amp;step=n1" target="_blank" rel="noopener">→ Demo 05 (N+1 · 41 vs 2 SQL)</a>
+              </div>
+            </div>
+
+            <div class="panel panel-err reveal d2" style="padding: 22px 26px; justify-content: space-between;">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <p class="panel-label" style="color: var(--err);">02 · ĐỒNG THỜI (CONCURRENCY)</p>
+                  <svg class="ic" width="24" height="24" style="color: var(--err);"><use href="#ic-lock" /></svg>
+                </div>
+                <h2 class="panel-title" style="margin-top: 6px;">2. Race Condition / Lost Update</h2>
+                <ul class="bullet-list" style="margin-top: 12px; gap: 8px;">
+                  <li style="font-size: 20px;"><strong>Nguyên nhân:</strong> Đọc số dư/counter → tính trên RAM → ghi đè mà thiếu <code>SELECT FOR UPDATE</code> hay Atomic Update.</li>
+                  <li style="font-size: 20px;"><strong>Hậu quả:</strong> Hai request đồng thời ghi đè kết quả của nhau gây sai lệch dữ liệu.</li>
+                </ul>
+              </div>
+              <div class="demo-link-row">
+                <a class="demo-pill-link is-err" href="/demo.html?lesson=6&amp;step=lostUpdate" target="_blank" rel="noopener">→ Demo 06 (Lost Update &amp; Khóa)</a>
+              </div>
+            </div>
+
+            <div class="panel panel-err reveal d3" style="padding: 22px 26px; justify-content: space-between;">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <p class="panel-label" style="color: var(--err);">03 · TÀI NGUYÊN &amp; LOCK</p>
+                  <svg class="ic" width="24" height="24" style="color: var(--err);"><use href="#ic-tx" /></svg>
+                </div>
+                <h2 class="panel-title" style="margin-top: 6px;">3. Blocking I/O trong Transaction</h2>
+                <ul class="bullet-list" style="margin-top: 12px; gap: 8px;">
+                  <li style="font-size: 20px;"><strong>Nguyên nhân:</strong> Gọi API ngoài, gửi email hoặc xóa Cache khi đang giữ <code>DB Transaction</code>.</li>
+                  <li style="font-size: 20px;"><strong>Hậu quả:</strong> Chiếm cứng Connection Pool &amp; Row Lock gây nghẽn <code>503</code> toàn hệ thống.</li>
+                </ul>
+              </div>
+              <div class="demo-link-row">
+                <a class="demo-pill-link is-err" href="/demo.html?lesson=7&amp;step=poolBad" target="_blank" rel="noopener">→ Demo 07 (Nghẽn Pool 503)</a>
+              </div>
+            </div>
+
+            <div class="panel panel-err reveal d4" style="padding: 22px 26px; justify-content: space-between;">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <p class="panel-label" style="color: var(--err);">04 · BẢO MẬT &amp; PHÂN QUYỀN</p>
+                  <svg class="ic" width="24" height="24" style="color: var(--err);"><use href="#ic-shield" /></svg>
+                </div>
+                <h2 class="panel-title" style="margin-top: 6px;">4. Tin dữ liệu Client (Mass Assignment / IDOR)</h2>
+                <ul class="bullet-list" style="margin-top: 12px; gap: 8px;">
+                  <li style="font-size: 20px;"><strong>Nguyên nhân:</strong> Đổ thẳng <code>req.body</code> vào DB hoặc không check quyền sở hữu bản ghi (Ownership).</li>
+                  <li style="font-size: 20px;"><strong>Hậu quả:</strong> Client tự chèn <code>role: "ADMIN"</code> hoặc đọc/sửa trái phép dữ liệu người khác.</li>
+                </ul>
+              </div>
+              <div class="demo-link-row">
+                <a class="demo-pill-link is-err" href="/demo.html?lesson=1&amp;step=attack" target="_blank" rel="noopener">→ Demo 01 (Chèn role · 400)</a>
+                <a class="demo-pill-link is-err" href="/demo.html?lesson=2&amp;step=ownership" target="_blank" rel="noopener">→ Demo 02 (Ownership · 403)</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 02: Backend Thực chiến</span>
+          <span>4 Lỗi BE Thường Gặp &amp; Cách Phòng Tránh</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 19: LIVE DEMO TRANSITION -->
+      <section class="slide slide-swiss" id="slide-19" data-title="Live Demo">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot is-ok"></span><span>PHẦN 03 · LIVE DEMO</span></div>
+          <span class="page-num">19 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1" style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 14px;">
+            <div class="title-with-icon">
+              <span class="title-badge" style="border-color: var(--ok); color: var(--ok);"><svg class="ic" width="32" height="32"><use href="#ic-play" /></svg></span>
+              <h1 class="slide-title" data-editable>Live Demo (Tách 2 Nhóm)</h1>
+            </div>
+            <div style="display: flex; gap: 14px;">
+              <a class="ctrl-btn is-accent" style="padding: 12px 22px; font-size: 18px;" href="/demo.html" target="_blank" rel="noopener">Mở Demo UI (/demo.html)</a>
+              <a class="ctrl-btn" style="padding: 12px 22px; font-size: 18px; color: #111111; border-color: #111111;" href="/docs" target="_blank" rel="noopener">Mở Swagger (/docs)</a>
+            </div>
+          </div>
+
+          <div class="tech-strip reveal d1" style="margin: 0 0 16px 0; gap: 10px;" aria-label="Công nghệ sử dụng trong hệ thống Demo">
+            <span class="tech-pill" style="padding: 5px 12px; font-size: 15px;"><svg class="ic" width="18" height="18"><use href="#logo-postgres" /></svg>PostgreSQL</span>
+            <span class="tech-pill" style="padding: 5px 12px; font-size: 15px;"><svg class="ic" width="18" height="18"><use href="#logo-nestjs" /></svg>NestJS</span>
+            <span class="tech-pill" style="padding: 5px 12px; font-size: 15px;"><svg class="ic" width="18" height="18"><use href="#logo-jwt" /></svg>JWT</span>
+            <span class="tech-pill" style="padding: 5px 12px; font-size: 15px;"><svg class="ic" width="18" height="18"><use href="#logo-redis" /></svg>Redis</span>
+            <span class="tech-pill" style="padding: 5px 12px; font-size: 15px;"><svg class="ic" width="18" height="18"><use href="#logo-bullmq" /></svg>BullMQ</span>
+            <span class="tech-pill" style="padding: 5px 12px; font-size: 15px;"><svg class="ic" width="18" height="18"><use href="#logo-docker" /></svg>Docker</span>
+          </div>
+
+          <div class="two-col" style="flex: 1; min-height: 0; gap: 36px;">
+            <div class="panel panel-ok reveal d2" style="padding: 22px 28px; justify-content: space-between;">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <p class="panel-label" style="color: var(--ok);">NHÓM 1 · DEMO CHUẨN API (01–04)</p>
+                  <svg class="ic" width="26" height="26" style="color: var(--ok);"><use href="#ic-check" /></svg>
+                </div>
+                <h2 class="panel-title" style="margin-top: 6px;">Chuẩn API · Validate · Bảo mật · Cache · Worker</h2>
+
+                <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 16px;">
+                  <div style="padding-bottom: 10px; border-bottom: 1px solid #CCFBF1;">
+                    <div style="font-size: 20.5px; font-weight: 700;">01 · Validate &amp; Error Filter</div>
+                    <div class="demo-link-row" style="margin-top: 7px;">
+                      <a class="demo-pill-link is-err" href="/demo.html?lesson=1&amp;step=invalid" target="_blank" rel="noopener">→ 1.1 Sai format (400)</a>
+                      <a class="demo-pill-link is-err" href="/demo.html?lesson=1&amp;step=attack" target="_blank" rel="noopener">→ 1.2 Chèn role (400)</a>
+                      <a class="demo-pill-link is-ok" href="/demo.html?lesson=1&amp;step=valid" target="_blank" rel="noopener">→ 1.3 Đăng ký (201)</a>
+                    </div>
+                  </div>
+
+                  <div style="padding-bottom: 10px; border-bottom: 1px solid #CCFBF1;">
+                    <div style="font-size: 20.5px; font-weight: 700;">02 · Auth, RBAC &amp; Reuse Detection</div>
+                    <div class="demo-link-row" style="margin-top: 7px;">
+                      <a class="demo-pill-link" href="/demo.html?lesson=2&amp;step=login" target="_blank" rel="noopener">→ 2.1 Login</a>
+                      <a class="demo-pill-link is-err" href="/demo.html?lesson=2&amp;step=forbidden" target="_blank" rel="noopener">→ 2.2 RBAC (403)</a>
+                      <a class="demo-pill-link is-err" href="/demo.html?lesson=2&amp;step=reuse" target="_blank" rel="noopener">→ 2.5 Reuse (401)</a>
+                    </div>
+                  </div>
+
+                  <div style="padding-bottom: 10px; border-bottom: 1px solid #CCFBF1;">
+                    <div style="font-size: 20.5px; font-weight: 700;">03 · Redis Cache-Aside &amp; ACID</div>
+                    <div class="demo-link-row" style="margin-top: 7px;">
+                      <a class="demo-pill-link is-ghost" href="/demo.html?lesson=3&amp;step=stats1" target="_blank" rel="noopener">→ 3.1 MISS</a>
+                      <a class="demo-pill-link is-ok" href="/demo.html?lesson=3&amp;step=stats2" target="_blank" rel="noopener">→ 3.2 HIT (0 SQL)</a>
+                      <a class="demo-pill-link is-err" href="/demo.html?lesson=3&amp;step=rollback" target="_blank" rel="noopener">→ 3.3 ROLLBACK</a>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style="font-size: 20.5px; font-weight: 700;">04 · Background Job (BullMQ Worker)</div>
+                    <div class="demo-link-row" style="margin-top: 7px;">
+                      <a class="demo-pill-link is-ok" href="/demo.html?lesson=4&amp;step=export" target="_blank" rel="noopener">→ 4.1 Export CSV (202 + Retry)</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="mono" style="font-size: 16px; color: var(--ok); font-weight: 700;">Điểm nhấn: Tách lớp rõ ràng · Chuẩn hợp đồng API · Phản hồi nhanh</p>
+            </div>
+
+            <div class="panel panel-err reveal d3" style="padding: 22px 28px; justify-content: space-between;">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <p class="panel-label" style="color: var(--err);">NHÓM 2 · DEMO LỖI BE THỰC CHIẾN (05–07)</p>
+                  <svg class="ic" width="26" height="26" style="color: var(--err);"><use href="#ic-warn" /></svg>
+                </div>
+                <h2 class="panel-title" style="margin-top: 6px;">So sánh trực tiếp Sai vs Đúng + Mini-Slide</h2>
+
+                <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 18px;">
+                  <div style="padding-bottom: 12px; border-bottom: 1px solid #FECACA;">
+                    <div style="font-size: 20.5px; font-weight: 700;">05 · N+1 Query (41 SQL vs 2 SQL)</div>
+                    <div class="demo-link-row" style="margin-top: 8px;">
+                      <a class="demo-pill-link is-err" href="/demo.html?lesson=5&amp;step=n1" target="_blank" rel="noopener">→ 5.1 N+1 Lỗi (41 SQL)</a>
+                      <a class="demo-pill-link is-ok" href="/demo.html?lesson=5&amp;step=opt" target="_blank" rel="noopener">→ 5.2 Tối ưu (2 SQL)</a>
+                    </div>
+                  </div>
+
+                  <div style="padding-bottom: 12px; border-bottom: 1px solid #FECACA;">
+                    <div style="font-size: 20.5px; font-weight: 700;">06 · Race Condition / Lost Update</div>
+                    <div class="demo-link-row" style="margin-top: 8px;">
+                      <a class="demo-pill-link is-err" href="/demo.html?lesson=6&amp;step=lostUpdate" target="_blank" rel="noopener">→ 6.1 Ghi đè Sai</a>
+                      <a class="demo-pill-link is-ok" href="/demo.html?lesson=6&amp;step=forUpdate" target="_blank" rel="noopener">→ 6.3 SELECT FOR UPDATE</a>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style="font-size: 20.5px; font-weight: 700;">07 · Nghẽn Connection Pool (503 P2024)</div>
+                    <div class="demo-link-row" style="margin-top: 8px;">
+                      <a class="demo-pill-link is-err" href="/demo.html?lesson=7&amp;step=poolBad" target="_blank" rel="noopener">→ 7.1 Ngâm TX (Cạn Pool 503)</a>
+                      <a class="demo-pill-link is-ok" href="/demo.html?lesson=7&amp;step=poolGood" target="_blank" rel="noopener">→ 7.2 TX Siêu Ngắn (OK)</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="demo-link-row">
+                <span class="demo-pill-static">psql 500k EXPLAIN: npm run demo:explain</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Phần 03: Thực nghiệm trực tiếp</span>
+          <span>Live Demo Split-Screen · Nhóm Chuẩn API (01–04) &amp; Nhóm Lỗi BE (05–07)</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 20: KEY TAKEAWAYS / SUMMARY -->
+      <section class="slide slide-swiss" id="slide-20" data-title="Tổng kết">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>TỔNG KẾT · KEY TAKEAWAYS</span></div>
+          <span class="page-num">20 / 21</span>
+        </header>
+        <div class="slide-main">
+          <div class="slide-header reveal d1" style="display: flex; justify-content: space-between; align-items: flex-end;">
+            <div class="title-with-icon">
+              <span class="title-badge" style="border-color: var(--accent); color: var(--accent);"><svg class="ic" width="32" height="32"><use href="#ic-check" /></svg></span>
+              <h1 class="slide-title" data-editable>Tổng kết nội dung cốt lõi</h1>
+            </div>
+            <a class="demo-pill-link" style="font-size: 17px; padding: 10px 18px;" href="/slides-advanced.html" target="_blank" rel="noopener">→ Mở Slide Kiến thức Nâng cao (/slides-advanced.html)</a>
+          </div>
+
+          <div class="two-col" style="flex: 1; min-height: 0;">
+            <div class="panel panel-accent reveal d2" style="justify-content: space-between; padding: 24px 30px;">
+              <div>
+                <p class="panel-label panel-head-ic" style="color: var(--accent);"><svg class="ic" width="22" height="22"><use href="#ic-db" /></svg>PHẦN 01 · DATABASE</p>
+                <h2 class="panel-title" style="margin-top: 8px;">Thiết kế chuẩn &amp; Bảo toàn dữ liệu</h2>
+                <ul class="bullet-list" style="margin-top: 20px; gap: 16px;">
+                  <li><strong>Normalization vs Denormalization:</strong> Chuẩn hóa 3NF để bảo toàn dữ liệu ghi; chỉ Denormalization có kiểm soát khi bài toán đọc đòi hỏi tốc độ.</li>
+                  <li><strong>Ràng buộc &amp; Index:</strong> Kiểm tra cơ chế đánh Index cho <strong>FK</strong> theo từng RDBMS; thiết kế Composite Index đúng thứ tự lọc và sắp xếp.</li>
+                  <li><strong>Chẩn đoán truy vấn:</strong> Dùng <code>EXPLAIN ANALYZE</code> đối chiếu <code>Cost</code> với <code>Actual Time × Loops</code>, I/O pages và chọn Scan theo độ chọn lọc.</li>
+                  <li><strong>Transaction &amp; ACID:</strong> Gom chuỗi lệnh ghi liên quan để bảo đảm <strong>Atomicity</strong>; ghi đồng thời vẫn cần Lock / Atomic chống Lost Update.</li>
+                </ul>
+              </div>
+              <p class="mono" style="font-size: 16px; padding: 10px 14px; background: #FFF7ED; color: var(--accent); font-weight: 700;">Nguyên tắc: Ràng buộc chặt tại DB · Index đúng · ACID toàn vẹn</p>
+            </div>
+
+            <div class="panel panel-ok reveal d3" style="justify-content: space-between; padding: 24px 30px;">
+              <div>
+                <p class="panel-label panel-head-ic"><svg class="ic" width="22" height="22"><use href="#ic-server" /></svg>PHẦN 02 · BACKEND API ARCHITECTURE</p>
+                <h2 class="panel-title" style="margin-top: 8px;">Tách lớp rõ · An toàn khi chịu tải</h2>
+                <ul class="bullet-list" style="margin-top: 20px; gap: 14px;">
+                  <li><strong>Lifecycle, Validation &amp; Error:</strong> Pre-handler Middleware (<code>Logging</code>, <code>Auth</code>, <code>Validation</code>) → <code>Handler</code> → <code>Response &amp; Centralized Error Handler</code>.</li>
+                  <li><strong>Auth &amp; Authorization:</strong> Access Token JWT (stateless) kết hợp Refresh Token (stateful); phân quyền RBAC + Ownership chống IDOR.</li>
+                  <li><strong>Pagination &amp; Caching:</strong> Tách rõ 2 cơ chế nền (<code>Offset</code> vs <code>Keyset</code>) khỏi giao thức API (<code>Page</code>, <code>Cursor</code>); Cache-Aside do API Server điều phối.</li>
+                  <li><strong>Background Job (Async):</strong> Đẩy tác vụ nặng vào Message Queue để API trả <code>202 Accepted</code> ngay; Worker chạy độc lập kèm Retry/Backoff.</li>
+                </ul>
+              </div>
+              <p class="mono" style="font-size: 16px; padding: 10px 14px; background: #CCFBF1; color: var(--ok); font-weight: 700;">Nguyên tắc: Request API phản hồi nhanh · Không giữ tài nguyên lâu</p>
+            </div>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Tổng kết nội dung</span>
+          <span>Database · Backend API · TaskFlow</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 21: CLOSING & Q&A -->
+      <section class="slide slide-swiss is-dark" id="slide-21" data-title="Q&A">
+        <header class="chrome-top">
+          <div class="chrome-tag"><span class="chrome-dot"></span><span>KẾT THÚC &amp; HỎI ĐÁP</span></div>
+          <span class="page-num">21 / 21</span>
+        </header>
+        <div class="slide-main" style="justify-content: center;">
+          <div class="qa-left reveal d1" style="max-width: 1180px; margin: 0 auto; width: 100%; padding: 36px 0 36px 56px;">
+            <p class="closing-kicker"><svg class="ic" width="24" height="24"><use href="#ic-qa" /></svg>THANK YOU FOR LISTENING</p>
+            <h1 class="closing-title" style="font-size: 152px;" data-editable>Q &amp; A</h1>
+            <p class="closing-sub" style="font-size: 38px;" data-editable>Cảm ơn anh/chị đã lắng nghe</p>
+            <p class="closing-meta" style="font-size: 21px;">Backend Roadmap · Database &amp; API Architecture · TaskFlow API</p>
+            <div style="margin-top: 34px; display: flex; gap: 14px; flex-wrap: wrap;">
+              <a class="ctrl-btn is-accent" style="padding: 12px 22px; font-size: 18px;" href="/slides-advanced.html" target="_blank" rel="noopener">→ Mở Slide Kiến thức Nâng cao (/slides-advanced.html)</a>
+              <a class="ctrl-btn" style="padding: 12px 22px; font-size: 18px;" href="/demo.html" target="_blank" rel="noopener">Mở Demo UI (/demo.html)</a>
+            </div>
+          </div>
+        </div>
+        <footer class="chrome-bottom">
+          <span>Backend Roadmap</span>
+          <span>Cảm ơn &amp; Hỏi đáp</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- External Navigation Controls -->
+  <nav class="deck-controls" aria-label="Điều khiển slide">
+    <button class="ctrl-btn" id="btnPrev" type="button">← Trước</button>
+    <span class="ctrl-counter" id="slideCounter">01 / 21</span>
+    <button class="ctrl-btn" id="btnNext" type="button">Sau →</button>
+    <div class="ctrl-progress" aria-hidden="true">
+      <div class="ctrl-progress-bar" id="progressBar"></div>
+    </div>
+    <a class="ctrl-btn" href="/slides-advanced.html" target="_blank" rel="noopener">Nâng cao</a>
+    <a class="ctrl-btn is-accent" href="/demo.html" target="_blank" rel="noopener">Demo UI</a>
+    <button class="ctrl-btn" id="btnFullscreen" type="button">Toàn màn hình (F)</button>
+  </nav>
+
+  <script>
+    class SlidePresentation {
+      constructor() {
+        this.stage = document.getElementById('deckStage');
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.counter = document.getElementById('slideCounter');
+        this.progressBar = document.getElementById('progressBar');
+        this.currentIndex = 0;
+        this.wheelLock = false;
+        this.touchStartX = 0;
+
+        this.setupStageScale();
+        this.setupNavigation();
+        this.initFromHash();
+      }
+
+      setupStageScale() {
+        const updateScale = () => {
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const factor = Math.min(vw / 1920, vh / 1080);
+          const x = (vw - 1920 * factor) / 2;
+          const y = (vh - 1080 * factor) / 2;
+          this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+        };
+        updateScale();
+        window.addEventListener('resize', updateScale);
+      }
+
+      setupNavigation() {
+        document.getElementById('btnPrev')?.addEventListener('click', () => this.prev());
+        document.getElementById('btnNext')?.addEventListener('click', () => this.next());
+        document.getElementById('btnFullscreen')?.addEventListener('click', () => this.toggleFullscreen());
+
+        document.addEventListener('keydown', (e) => {
+          if (e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') {
+            return;
+          }
+          if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+            e.preventDefault();
+            this.next();
+          } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            e.preventDefault();
+            this.prev();
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            this.showSlide(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            this.showSlide(this.slides.length - 1);
+          } else if (e.key === 'f' || e.key === 'F') {
+            e.preventDefault();
+            this.toggleFullscreen();
+          }
+        });
+
+        window.addEventListener('wheel', (e) => {
+          if (this.wheelLock) return;
+          if (Math.abs(e.deltaY) < 25 && Math.abs(e.deltaX) < 25) return;
+          this.wheelLock = true;
+          if (e.deltaY > 0 || e.deltaX > 0) this.next();
+          else this.prev();
+          setTimeout(() => { this.wheelLock = false; }, 350);
+        }, { passive: true });
+
+        window.addEventListener('touchstart', (e) => {
+          this.touchStartX = e.changedTouches[0]?.clientX ?? 0;
+        }, { passive: true });
+
+        window.addEventListener('touchend', (e) => {
+          const dx = (e.changedTouches[0]?.clientX ?? 0) - this.touchStartX;
+          if (Math.abs(dx) > 45) {
+            if (dx < 0) this.next();
+            else this.prev();
+          }
+        }, { passive: true });
+
+        window.addEventListener('hashchange', () => this.initFromHash());
+      }
+
+      initFromHash() {
+        const match = /^#slide-(\d+)$/.exec(window.location.hash);
+        const target = match ? Number(match[1]) - 1 : 0;
+        this.showSlide(target, false);
+      }
+
+      showSlide(index, updateHash = true) {
+        const clamped = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.currentIndex = clamped;
+        this.slides.forEach((slide, i) => {
+          const isCurrent = i === clamped;
+          slide.classList.toggle('active', isCurrent);
+          slide.classList.toggle('visible', isCurrent);
+        });
+
+        const pageText = `${String(clamped + 1).padStart(2, '0')} / ${this.slides.length}`;
+        if (this.counter) this.counter.textContent = pageText;
+        if (this.progressBar) {
+          this.progressBar.style.width = `${((clamped + 1) / this.slides.length) * 100}%`;
+        }
+        if (updateHash) {
+          history.replaceState(null, '', `#slide-${clamped + 1}`);
+        }
+      }
+
+      next() { this.showSlide(this.currentIndex + 1); }
+      prev() { this.showSlide(this.currentIndex - 1); }
+
+      toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => undefined);
+        } else {
+          document.exitFullscreen?.().catch(() => undefined);
+        }
+      }
+    }
+
+    class SlideInlineEditor {
+      constructor() {
+        this.isActive = false;
+        this.storageKey = 'taskflow-slides-v8-edits';
+        this.editToggle = document.getElementById('editToggle');
+        this.hotzone = document.querySelector('.edit-hotzone');
+        this.editables = Array.from(document.querySelectorAll('[data-editable]'));
+        this.hideTimeout = null;
+
+        this.restoreSavedText();
+        this.bindHoverAndShortcuts();
+      }
+
+      restoreSavedText() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          if (!raw) return;
+          const map = JSON.parse(raw);
+          this.editables.forEach((el, idx) => {
+            if (typeof map[idx] === 'string') el.innerHTML = map[idx];
+          });
+        } catch {
+          // Ignore storage parse failures
+        }
+      }
+
+      saveToStorage() {
+        try {
+          const map = {};
+          this.editables.forEach((el, idx) => { map[idx] = el.innerHTML; });
+          localStorage.setItem(this.storageKey, JSON.stringify(map));
+        } catch {
+          // Ignore storage quota failures
+        }
+      }
+
+      toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('is-editing', this.isActive);
+        this.editToggle.classList.toggle('active', this.isActive);
+        this.editToggle.textContent = this.isActive ? 'Đang sửa (Ctrl+S lưu)' : 'Sửa chữ (E)';
+
+        this.editables.forEach((el) => {
+          el.setAttribute('contenteditable', String(this.isActive));
+        });
+      }
+
+      exportHtml() {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
+        clone.querySelector('body')?.classList.remove('is-editing');
+        const blob = new Blob([`<!DOCTYPE html>\n${clone.outerHTML}`], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'slides.html';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      bindHoverAndShortcuts() {
+        this.editToggle.addEventListener('click', () => this.toggleEditMode());
+
+        this.hotzone.addEventListener('mouseenter', () => {
+          clearTimeout(this.hideTimeout);
+          this.editToggle.classList.add('show');
+        });
+        this.hotzone.addEventListener('mouseleave', () => {
+          this.hideTimeout = setTimeout(() => {
+            if (!this.isActive) this.editToggle.classList.remove('show');
+          }, 400);
+        });
+        this.editToggle.addEventListener('mouseenter', () => clearTimeout(this.hideTimeout));
+        this.editToggle.addEventListener('mouseleave', () => {
+          this.hideTimeout = setTimeout(() => {
+            if (!this.isActive) this.editToggle.classList.remove('show');
+          }, 400);
+        });
+        this.hotzone.addEventListener('click', () => this.toggleEditMode());
+
+        this.editables.forEach((el) => {
+          el.addEventListener('input', () => this.saveToStorage());
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if ((e.key === 'e' || e.key === 'E') && e.target?.getAttribute?.('contenteditable') !== 'true') {
+            e.preventDefault();
+            this.toggleEditMode();
+          }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && this.isActive) {
+            e.preventDefault();
+            this.saveToStorage();
+            this.exportHtml();
+          }
+        });
+      }
+    }
+
+    new SlidePresentation();
+    new SlideInlineEditor();
+  </script>
+</body>
+</html>
