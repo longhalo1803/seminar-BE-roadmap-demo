@@ -24,7 +24,10 @@ import { TaskExportProcessor } from './modules/jobs/processors/task-export.proce
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        connection: buildRedisConnectionOptions(configService),
+        connection: {
+          ...buildRedisConnectionOptions(configService),
+          maxRetriesPerRequest: null,
+        },
       }),
     }),
     BullModule.registerQueue({ name: TASK_EXPORT_QUEUE }),

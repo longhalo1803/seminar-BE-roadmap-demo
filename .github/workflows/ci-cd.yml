@@ -47,7 +47,7 @@ jobs:
 
     env:
       NODE_ENV: test
-      APP_PORT: 3000
+      PORT: 3000
       DATABASE_HOST: localhost
       DATABASE_PORT: 5432
       DATABASE_USERNAME: taskflow
@@ -253,7 +253,7 @@ jobs:
 
           for i in $(seq 1 30); do
             if docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T api \
-              node -e "fetch('http://127.0.0.1:' + (process.env.APP_PORT || 3000) + '/api/v1/health').then(async (r) => { const body = await r.text(); if (!r.ok) process.exit(1); console.log(body); }).catch(() => process.exit(1))"; then
+              node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/api/v1/health').then(async (r) => { const body = await r.text(); if (!r.ok) process.exit(1); console.log(body); }).catch(() => process.exit(1))"; then
               echo "Healthcheck passed on attempt ${i}."
               exit 0
             fi

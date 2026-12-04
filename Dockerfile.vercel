@@ -1,0 +1,54 @@
+# Dockerfile dành cho Vercel Container Runtime (Vercel Functions)
+# Stage 1: base
+FROM node:22-slim AS base
+
+RUN apt-get update && apt-get install -y openssl ca-certificates libcap2-bin && rm -rf /var/lib/apt/lists/*
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+WORKDIR /app
+
+# Stage 2: deps
+FROM base AS deps
+
+COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* ./
+RUN pnpm install --frozen-lockfile
+
+# Stage 3: prod-deps
+FROM base AS prod-deps
+
+COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* ./
+COPY prisma ./prisma
+RUN pnpm install --prod --frozen-lockfile && pnpm exec prisma generate
+
+# Stage 4: builder
+FROM base AS builder
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+RUN pnpm run prisma:generate
+RUN pnpm run build
+
+# Stage 5: runner
+FROM base AS runner
+
+ENV NODE_ENV=production
+ENV PORT=80
+
+COPY --chown=node:node --from=builder /app/package.json ./
+COPY --chown=node:node --from=builder /app/pnpm-lock.yaml* ./
+COPY --chown=node:node --from=prod-deps /app/node_modules ./node_modules
+COPY --chown=node:node --from=builder /app/dist ./dist
+COPY --chown=node:node --from=builder /app/prisma ./prisma
+COPY --chown=node:node --from=builder /app/public ./public
+
+# Cho phép non-root user (node) bind cổng 80 khi chạy trên Vercel Container Runtime
+RUN setcap cap_net_bind_service=+ep /usr/local/bin/node \
+  && mkdir -p /app/exports /tmp/exports \
+  && chown node:node /app /app/exports /tmp/exports
+
+USER node
+
+EXPOSE 80
+
+CMD ["node", "dist/main"]

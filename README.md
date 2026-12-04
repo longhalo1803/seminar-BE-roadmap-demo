@@ -50,7 +50,7 @@ _(Hoặc chạy trực tiếp `docker compose up -d --build`.)_
 
 - `REDIS_PASSWORD`: bắt buộc khai báo trong `.env` khi chạy Docker Compose (`--requirepass`, thiếu biến Compose sẽ báo lỗi ngay; trên production cần dùng chuỗi ngẫu nhiên mạnh).
 - `APP_DOMAIN`: tên miền dùng cho `deploy/Caddyfile` ở chế độ production (mặc định `localhost`).
-- `postgres` (`127.0.0.1:${DATABASE_PORT:-5432}`), `redis` (`127.0.0.1:${REDIS_PORT:-6379}`), và `api` (`127.0.0.1:${APP_PORT:-3000}`) chỉ lắng nghe trên loopback `127.0.0.1` — vừa kết nối được từ `localhost` khi dev (`start:dev`, `test:e2e`, DB GUI), vừa không lộ cổng ra Internet trên VPS. Thư mục `./exports` trên host được mount vào `/app/exports` (container chạy dưới user `node` UID `1000`).
+- `postgres` (`127.0.0.1:${DATABASE_PORT:-5432}`), `redis` (`127.0.0.1:${REDIS_PORT:-6379}`), và `api` (`127.0.0.1:${PORT:-3000}`) chỉ lắng nghe trên loopback `127.0.0.1` — vừa kết nối được từ `localhost` khi dev (`start:dev`, `test:e2e`, DB GUI), vừa không lộ cổng ra Internet trên VPS. Thư mục `./exports` trên host được mount vào `/app/exports` (container chạy dưới user `node` UID `1000`).
 
 ### Bước 2: Nạp 1,5 triệu dòng dữ liệu mẫu (500.000 `tasks` + 1.000.000 `task_logs`)
 
@@ -313,7 +313,7 @@ Tạo file `/opt/taskflow/.env` trên VPS với mật khẩu và secret mạnh (
 
 ```dotenv
 NODE_ENV=production
-APP_PORT=3000
+PORT=3000
 APP_DOMAIN=<domain-cua-ban>
 APP_CORS_ORIGIN=https://<domain-cua-ban>
 
@@ -342,7 +342,7 @@ IMAGE_TAG=latest
 
 > **Lưu ý:**
 >
-> - Giữ `APP_PORT=3000` vì `deploy/Caddyfile` reverse proxy tới `api:3000`.
+> - Giữ `PORT=3000` vì `deploy/Caddyfile` reverse proxy tới `api:3000`.
 > - Nên dùng chuỗi chữ và số (sinh qua `openssl rand -hex 24`) cho `DATABASE_PASSWORD` và `REDIS_PASSWORD` để không gặp lỗi escape ký tự đặc biệt khi Compose ghép `DATABASE_URL`.
 > - `caddy:2-alpine` sẽ tự động xin và gia hạn chứng chỉ SSL/TLS Let's Encrypt cho `APP_DOMAIN` qua cổng `80` và `443`.
 

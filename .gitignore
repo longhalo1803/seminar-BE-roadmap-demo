@@ -31,5 +31,8 @@ Thumbs.db
 .superpowers/
 docs/superpowers/
 
+# Vercel CLI link
+.vercel
+
 # Coverage
 coverage/

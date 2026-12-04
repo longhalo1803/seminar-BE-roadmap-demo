@@ -6,7 +6,7 @@ describe('env config', () => {
   const originalEnv = { ...process.env };
   const baseRequiredEnv = {
     NODE_ENV: 'test',
-    APP_PORT: '3000',
+    PORT: '3000',
     DATABASE_HOST: 'localhost',
     DATABASE_PORT: '5432',
     DATABASE_USERNAME: 'taskflow',
@@ -26,14 +26,14 @@ describe('env config', () => {
     process.env = { ...originalEnv };
   });
 
-  it('validates split database fields and APP_PORT without requiring DATABASE_URL', () => {
+  it('validates split database fields and PORT without requiring DATABASE_URL', () => {
     const parsed = validateEnv({
       ...baseRequiredEnv,
-      APP_PORT: '4000',
+      PORT: '4000',
       APP_CORS_ORIGIN: 'http://localhost:3000',
     });
 
-    expect(parsed.APP_PORT).toBe(4000);
+    expect(parsed.PORT).toBe(4000);
     expect(parsed.DATABASE_HOST).toBe('localhost');
   });
 
@@ -44,11 +44,11 @@ describe('env config', () => {
         JWT_ACCESS_SECRET: 'a'.repeat(32),
         JWT_REFRESH_SECRET: 'b'.repeat(32),
       }),
-    ).toThrow(/DATABASE_URL|NODE_ENV|APP_PORT/);
+    ).toThrow(/DATABASE_URL|NODE_ENV|PORT/);
   });
 
-  it('builds URL-encoded database.url from split DATABASE_* variables and reads APP_PORT', () => {
-    process.env.APP_PORT = '4100';
+  it('builds URL-encoded database.url from split DATABASE_* variables and reads PORT', () => {
+    process.env.PORT = '4100';
     process.env.APP_CORS_ORIGIN = 'http://localhost:5173';
     process.env.DATABASE_HOST = 'postgres';
     process.env.DATABASE_PORT = '5432';
@@ -119,5 +119,65 @@ describe('env config', () => {
 
     process.env.REDIS_PASSWORD = '  secret_pass  ';
     expect(configuration().redis.password).toBe('secret_pass');
+  });
+
+  it('accepts Vercel Marketplace style PORT, DATABASE_URL_POOLED, and rediss:// REDIS_URL without split vars', () => {
+    const parsed = validateEnv({
+      NODE_ENV: 'production',
+      PORT: '80',
+      DATABASE_URL: 'postgresql://user:pass@db.prisma.io:5432/postgres',
+      DATABASE_URL_POOLED:
+        'postgresql://user:pass@pooled.db.prisma.io:6432/postgres?sslmode=require',
+      DB_LOG_QUERIES: 'false',
+      REDIS_URL: 'rediss://default:upstash_token@us1-redis.upstash.io:6379',
+      JWT_ACCESS_SECRET: 'a'.repeat(32),
+      JWT_ACCESS_EXPIRES_IN: '15m',
+      JWT_REFRESH_SECRET: 'b'.repeat(32),
+      JWT_REFRESH_EXPIRES_IN: '7d',
+      EXPORT_DIR: '/tmp/exports',
+    });
+
+    expect(parsed.PORT).toBe(80);
+
+    process.env.PORT = '80';
+    process.env.DATABASE_URL =
+      'postgresql://user:pass@db.prisma.io:5432/postgres';
+    process.env.DATABASE_URL_POOLED =
+      'postgresql://user:pass@pooled.db.prisma.io:6432/postgres?sslmode=require';
+    process.env.REDIS_URL =
+      'rediss://default:upstash_token@us1-redis.upstash.io:6379';
+
+    const cfg = configuration();
+    expect(cfg.app.port).toBe(80);
+    expect(cfg.database.url).toBe(
+      'postgresql://user:pass@pooled.db.prisma.io:6432/postgres?sslmode=require',
+    );
+
+    const fakeSectionConfig = {
+      get: (key: string) => (key === 'redis' ? cfg.redis : undefined),
+    };
+    expect(buildRedisConnectionOptions(fakeSectionConfig as never)).toEqual({
+      host: 'us1-redis.upstash.io',
+      port: 6379,
+      username: 'default',
+      password: 'upstash_token',
+      tls: {},
+    });
+  });
+
+  it('rejects malformed REDIS_URL protocol and missing PORT', () => {
+    expect(() =>
+      validateEnv({
+        NODE_ENV: 'production',
+        DATABASE_URL: 'postgresql://user:pass@db.prisma.io:5432/postgres',
+        DB_LOG_QUERIES: 'false',
+        REDIS_URL: 'https://not-redis.example.com',
+        JWT_ACCESS_SECRET: 'a'.repeat(32),
+        JWT_ACCESS_EXPIRES_IN: '15m',
+        JWT_REFRESH_SECRET: 'b'.repeat(32),
+        JWT_REFRESH_EXPIRES_IN: '7d',
+        EXPORT_DIR: '/tmp/exports',
+      }),
+    ).toThrow(/PORT|REDIS_URL/);
   });
 });

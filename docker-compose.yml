@@ -43,7 +43,7 @@ services:
     restart: unless-stopped
     command: sh -c "./node_modules/.bin/prisma migrate deploy && node dist/main"
     ports:
-      - '127.0.0.1:${APP_PORT:?APP_PORT is required}:${APP_PORT:?APP_PORT is required}'
+      - '127.0.0.1:${PORT:?PORT is required}:${PORT:?PORT is required}'
     environment:
       NODE_ENV: production
       DATABASE_HOST: postgres

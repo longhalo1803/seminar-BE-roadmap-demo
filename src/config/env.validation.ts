@@ -2,32 +2,36 @@ import { z } from 'zod';
 
 /**
  * Kiểm tra toàn bộ biến môi trường (.env) ngay lúc khởi động ứng dụng bằng Zod.
- * Hỗ trợ cả cấu hình tách rời (DATABASE_HOST/PORT/USERNAME/PASSWORD/NAME)
- * lẫn chuỗi gộp DATABASE_URL (dùng cho Prisma CLI).
+ * Hỗ trợ cả cấu hình tách rời (Docker / local dev) lẫn chuỗi gộp từ Vercel Marketplace
+ * (DATABASE_URL / DATABASE_URL_POOLED cho Prisma Postgres và REDIS_URL / KV_URL cho Upstash Redis).
  */
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'production', 'test']),
-    APP_PORT: z.coerce.number().int().min(1).max(65535),
+    PORT: z.coerce.number().int().min(1).max(65535),
     APP_CORS_ORIGIN: z.string().trim().min(1).optional(),
 
-    // Thông số kết nối PostgreSQL tách rời + chuỗi DATABASE_URL cho Prisma CLI
-    DATABASE_HOST: z.string().trim().min(1),
-    DATABASE_PORT: z.coerce.number().int().min(1).max(65535),
-    DATABASE_USERNAME: z.string().trim().min(1),
+    // Thông số kết nối PostgreSQL tách rời + chuỗi DATABASE_URL / DATABASE_URL_POOLED
+    DATABASE_HOST: z.string().trim().min(1).optional(),
+    DATABASE_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+    DATABASE_USERNAME: z.string().trim().min(1).optional(),
     DATABASE_PASSWORD: z.string().min(1).optional(),
-    DATABASE_NAME: z.string().trim().min(1),
+    DATABASE_NAME: z.string().trim().min(1).optional(),
     DATABASE_URL: z.string().trim().min(1).optional(),
+    DATABASE_URL_POOLED: z.string().trim().min(1).optional(),
     DB_LOG_QUERIES: z.enum(['true', 'false']),
 
-    // Kết nối Redis (dùng chung cho Cache và hàng đợi BullMQ)
-    REDIS_HOST: z.string().trim().min(1, 'REDIS_HOST không được để trống'),
-    REDIS_PORT: z.coerce.number().int().min(1).max(65535),
+    // Kết nối Redis (hỗ trợ cả REDIS_HOST/REDIS_PORT lẫn REDIS_URL/KV_URL có TLS)
+    REDIS_HOST: z.string().trim().min(1).optional(),
+    REDIS_PORT: z.coerce.number().int().min(1).max(65535).optional(),
     REDIS_PASSWORD: z
       .string()
       .trim()
       .transform((v) => (v.length > 0 ? v : undefined))
       .optional(),
+    REDIS_URL: z.string().trim().min(1).optional(),
+    KV_URL: z.string().trim().min(1).optional(),
+    REDIS_TLS: z.enum(['true', 'false']).optional(),
 
     // Khóa ký JWT bắt buộc tối thiểu 32 ký tự để đảm bảo an toàn cho thuật toán HS256
     JWT_ACCESS_SECRET: z
@@ -43,11 +47,50 @@ const envSchema = z
     EXPORT_DIR: z.string().trim().min(1),
   })
   .superRefine((data, ctx) => {
-    if (!data.DATABASE_URL && !data.DATABASE_PASSWORD) {
+    const hasDatabaseUrl = Boolean(
+      data.DATABASE_URL || data.DATABASE_URL_POOLED,
+    );
+    const hasSplitDatabase = Boolean(
+      data.DATABASE_HOST &&
+      data.DATABASE_PORT &&
+      data.DATABASE_USERNAME &&
+      data.DATABASE_PASSWORD &&
+      data.DATABASE_NAME,
+    );
+
+    if (!hasDatabaseUrl && !hasSplitDatabase) {
       ctx.addIssue({
         code: 'custom',
         path: ['DATABASE_URL'],
-        message: 'Cần khai báo DATABASE_URL hoặc bộ biến DATABASE_PASSWORD',
+        message:
+          'Cần khai báo DATABASE_URL (hoặc DATABASE_URL_POOLED) hoặc đầy đủ bộ biến DATABASE_HOST/PORT/USERNAME/PASSWORD/NAME',
+      });
+    }
+
+    const redisUrl = data.REDIS_URL ?? data.KV_URL;
+    if (redisUrl) {
+      try {
+        const parsed = new URL(redisUrl);
+        if (parsed.protocol !== 'redis:' && parsed.protocol !== 'rediss:') {
+          ctx.addIssue({
+            code: 'custom',
+            path: [data.REDIS_URL ? 'REDIS_URL' : 'KV_URL'],
+            message: 'Redis URL phải dùng giao thức redis:// hoặc rediss://',
+          });
+        }
+      } catch {
+        ctx.addIssue({
+          code: 'custom',
+          path: [data.REDIS_URL ? 'REDIS_URL' : 'KV_URL'],
+          message: 'Redis URL không đúng định dạng URI',
+        });
+      }
+    } else if (!data.REDIS_HOST || !data.REDIS_PORT) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['REDIS_HOST'],
+        message:
+          'Cần khai báo REDIS_URL / KV_URL hoặc đầy đủ REDIS_HOST và REDIS_PORT',
       });
     }
   });
