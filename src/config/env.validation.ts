@@ -43,8 +43,9 @@ const envSchema = z
       .min(32, 'JWT_REFRESH_SECRET phải dài tối thiểu 32 ký tự'),
     JWT_REFRESH_EXPIRES_IN: z.string().trim().min(1),
 
-    // Thư mục lưu file CSV xuất từ Worker
+    // Thư mục lưu file CSV xuất từ Worker & cờ chạy Worker nhúng trong tiến trình API (Demo Vercel)
     EXPORT_DIR: z.string().trim().min(1),
+    ENABLE_EMBEDDED_WORKER: z.enum(['true', 'false']).optional(),
   })
   .superRefine((data, ctx) => {
     const hasDatabaseUrl = Boolean(

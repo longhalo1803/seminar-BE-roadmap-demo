@@ -37,7 +37,10 @@ import { RedisModule } from './redis/redis.module.js';
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        connection: buildRedisConnectionOptions(configService),
+        connection: {
+          ...buildRedisConnectionOptions(configService),
+          maxRetriesPerRequest: null,
+        },
       }),
     }),
     AuthModule,

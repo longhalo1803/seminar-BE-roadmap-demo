@@ -180,4 +180,15 @@ describe('env config', () => {
       }),
     ).toThrow(/PORT|REDIS_URL/);
   });
+
+  it('validates optional ENABLE_EMBEDDED_WORKER enum when provided', () => {
+    expect(
+      validateEnv({ ...baseRequiredEnv, ENABLE_EMBEDDED_WORKER: 'true' })
+        .ENABLE_EMBEDDED_WORKER,
+    ).toBe('true');
+
+    expect(() =>
+      validateEnv({ ...baseRequiredEnv, ENABLE_EMBEDDED_WORKER: 'yes' }),
+    ).toThrow(/ENABLE_EMBEDDED_WORKER/);
+  });
 });
