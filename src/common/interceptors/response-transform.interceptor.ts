@@ -77,6 +77,9 @@ export class ResponseTransformInterceptor<T> implements NestInterceptor<
         const queryCount = getQueryCount();
         response.setHeader('X-Response-Time', `${durationMs.toFixed(2)}ms`);
         response.setHeader('X-Query-Count', String(queryCount));
+        if (!response.hasHeader('Cache-Control')) {
+          response.setHeader('Cache-Control', 'no-store');
+        }
 
         const rawUrl = request.originalUrl || request.url || '';
         const safePath = rawUrl.split('?')[0];

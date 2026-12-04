@@ -1727,6 +1727,7 @@ Sau đó bấm 7.2 để thấy tách tác vụ ngoài ra khỏi $transaction gi
       const res = await fetch(`/api/v1${path}`, {
         method,
         headers,
+        cache: 'no-store',
         body: body !== null && method !== 'GET' && method !== 'DELETE' ? JSON.stringify(body) : undefined,
       });
       const clientMs = (performance.now() - t0).toFixed(2) + 'ms';

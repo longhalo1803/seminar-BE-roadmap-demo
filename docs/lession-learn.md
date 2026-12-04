@@ -101,3 +101,46 @@
             ▼
         5. Interceptor (Đóng gói kết quả) ──► Trả Response về Client
 
+## CI/CD:
+
+A. Workflow – Khi nào CI/CD được kích hoạt?
+
+```
+name: CI/CD  // Đặt tên cho workflow
+
+on:
+  push: // chạy workflow khi có push
+  pull_request:    // chạy workflow khi tạo hoặc cập nhật PR
+    branches:
+      - main    // chỉ chạy trên nhánh main
+```
+
+B. Permissions – Quyền truy cập
+
+```
+permissions:
+  contents: read
+```
+
+Quy định quyền mà workflow được phép sử dụng.
+
+- `contents: read`: Chỉ được đọc nội dung repository.
+- `contents: read`: Được phép ghi Docker Image lên GitHub Container Registry.
+- `packages: read`: Được phép tải Docker Image.
+
+C. Concurrency – Tránh chạy CI/CD trùng lặp
+
+```
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+```
+
+Nếu có 3 action được thực hiện cùng 1 lúc, Hủy workflow cũ và chạy workflow mới nhất => chỉ chạy 1 workflow
+Giải thích:
+
+- github.workflow: Tên workflow.
+- github.ref: Nhánh hoặc ref đang chạy.
+- cancel-in-progress: Có hủy workflow đang chạy hay không.
+
+D. Job Verify – Kiểm tra ứng dụng

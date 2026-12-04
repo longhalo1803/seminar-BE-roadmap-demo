@@ -10,6 +10,8 @@ import { AppModule } from './app.module.js';
 async function bootstrap(): Promise<void> {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // Tắt ETag mặc định của Express để tránh trả 304 Not Modified trên Vercel (làm mất X-Cache / X-Response-Time)
+  app.disable('etag');
 
   // Phục vụ trực tiếp giao diện Demo (/demo.html) và Slide thuyết trình (/slides.html)
   // cùng cổng 3000 -> không lo lỗi CORS và chạy gọn trong 1 container Docker
