@@ -233,7 +233,7 @@
           <article class="mini-slide-card" id="mini-slide-2">
             <div class="mini-slide-head">
               <span class="mini-slide-kicker">NHÓM 1 · CHUẨN API · SLIDE 13 &amp; 14</span>
-              <span class="badge badge-ok">JWT + 2 Lớp Quyền</span>
+              <span class="badge badge-ok">JWT + RBAC &amp; Ownership</span>
             </div>
             <h2 class="mini-slide-title">Auth, RBAC, Ownership &amp; Reuse</h2>
             <div class="mini-slide-svg-wrap">
@@ -263,12 +263,12 @@
                 <text x="579" y="72" text-anchor="middle" fill="#B91C1C" font-family="Nunito" font-size="13" font-weight="700">Khóa sạch cả #2!</text>
 
                 <rect x="12" y="118" width="318" height="94" fill="#F6F6F4" stroke="#111111" stroke-width="1.8" />
-                <text x="26" y="148" fill="#E63900" font-family="JetBrains Mono" font-size="13.5" font-weight="700">LỚP 1 · ROLESGUARD (RBAC)</text>
+                <text x="26" y="148" fill="#E63900" font-family="JetBrains Mono" font-size="13.5" font-weight="700">ROLESGUARD (RBAC)</text>
                 <text x="26" y="176" fill="#111111" font-family="Nunito" font-size="13.5">Chặn theo vai trò ngay tại Guard</text>
                 <text x="26" y="198" fill="#B91C1C" font-family="JetBrains Mono" font-size="12.5">MEMBER POST /projects → 403</text>
 
                 <rect x="350" y="118" width="318" height="94" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.8" />
-                <text x="364" y="148" fill="#0F766E" font-family="JetBrains Mono" font-size="13.5" font-weight="700">LỚP 2 · OWNERSHIP (CHỐNG IDOR)</text>
+                <text x="364" y="148" fill="#0F766E" font-family="JetBrains Mono" font-size="13.5" font-weight="700">OWNERSHIP (CHỐNG IDOR)</text>
                 <text x="364" y="176" fill="#111111" font-family="Nunito" font-size="13.5">Kiểm tra chủ sở hữu từng bản ghi</text>
                 <text x="364" y="198" fill="#B91C1C" font-family="JetBrains Mono" font-size="12.5">MEMBER sửa Task #2 của người khác → 403</text>
               </svg>
@@ -283,7 +283,7 @@
                 <span class="mini-box-text">Hacker dùng lại token đã xoay -> DB thu hồi toàn bộ <code>familyId</code>.</span>
               </div>
             </div>
-            <div class="mini-slide-note is-ok">Chạy lần lượt 2.1 → 2.6 để thấy trọn vòng đời Token và 2 lớp phân quyền 403.</div>
+            <div class="mini-slide-note is-ok">Chạy lần lượt 2.1 → 2.6 để thấy trọn vòng đời Token và phân quyền RBAC / Ownership (403).</div>
           </article>
 
           <!-- MINI-SLIDE 03: REDIS CACHE-ASIDE & ACID -->
@@ -526,7 +526,7 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M4 12h12"></path><path d="M4 17h16"></path><circle cx="19" cy="12" r="1.5"></circle></svg>
               </span>
               <div class="trace-node-body">
-                <div class="trace-node-name" id="node-2-name">2. Middleware (RequestLoggerMiddleware)</div>
+                <div class="trace-node-name" id="node-2-name">2. Logging &amp; Context (RequestLoggerMiddleware)</div>
                 <div class="trace-node-msg" id="node-2-msg">Mở RequestContext đếm X-Query-Count và ghi log HTTP.</div>
               </div>
               <span class="badge" id="node-2-state">Chờ</span>
@@ -1748,7 +1748,7 @@ Sau đó bấm 7.2 để thấy tách tác vụ ngoài ra khỏi $transaction gi
       const safePath = rawPath.startsWith('/') ? `/api/v1${rawPath}` : `/api/v1/${rawPath}`;
       const suffix = responseTime ? ` (${responseTime})` : '';
       return {
-        name: '2. Middleware (RequestLoggerMiddleware)',
+        name: '2. Logging & Context (RequestLoggerMiddleware)',
         status: 'pass',
         badgeText: 'Đi qua',
         msg: `Mở RequestContext đếm X-Query-Count cho ${method} ${safePath}.`,
@@ -1986,8 +1986,8 @@ Sau đó bấm 7.2 để thấy tách tác vụ ngoài ra khỏi $transaction gi
           verdictAction: needMemberSwitch ? 'switchMember' : null,
           verdictText: blocked
             ? isOwnerCheck
-              ? `Lớp 2 Ownership chặn 403! ${roleNow} không phải người phụ trách Task #2.`
-              : `Lớp 1 RolesGuard chặn 403! ${roleNow} không thuộc [ADMIN, MANAGER].`
+              ? `Ownership chặn 403! ${roleNow} không phải người phụ trách Task #2.`
+              : `RolesGuard chặn 403! ${roleNow} không thuộc [ADMIN, MANAGER].`
             : `Đang giữ phiên ${roleNow} nên API cho qua (${r.status}). Bấm nút bên phải để đổi sang Member & kiểm chứng 403!`,
           steps: [
             { name: '1. Client gửi Request + Bearer JWT', status: 'pass', msg: `${req.method} /api/v1${req.path} [${roleNow}]`, logs: [{ tag: 'CLIENT', cls: 'log-tag-client', text: `${req.method} /api/v1${req.path} [${roleNow}]` }] },

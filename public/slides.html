@@ -1197,10 +1197,10 @@
                   <h2 class="panel-title">API Architecture</h2>
                 </div>
                 <ul class="bullet-list" style="margin-top: 26px; gap: 20px;">
-                  <li>Lifecycle, Validation &amp; Error</li>
-                  <li>JWT Authentication &amp; RBAC</li>
-                  <li>Pagination (Offset vs Keyset) &amp; Cache</li>
-                  <li>Background Job</li>
+                  <li><strong>Lifecycle, Validation &amp; Error</strong></li>
+                  <li><strong>JWT Authentication &amp; RBAC</strong></li>
+                  <li><strong>Pagination (Offset vs Keyset) &amp; Cache</strong></li>
+                  <li><strong>Background Job</strong></li>
                 </ul>
               </div>
               <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -1719,15 +1719,14 @@
             </div>
             <div class="reveal d2">
               <div class="divider-items">
-                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>01</span><span style="display:flex;justify-content:space-between;align-items:center;">Request Lifecycle (Middleware → Handler → Response)<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-middleware" /></svg></span></div>
-                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>02</span><span style="display:flex;justify-content:space-between;align-items:center;">Input Validation (Fail Fast &amp; Strict Schema)<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-filter" /></svg></span></div>
-                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>03</span><span style="display:flex;justify-content:space-between;align-items:center;">Error Handling (Centralized Error Handler)<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-warn" /></svg></span></div>
-                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>04</span><span style="display:flex;justify-content:space-between;align-items:center;">Authentication: JWT + Refresh Token<svg class="ic" width="21" height="21"><use href="#logo-jwt" /></svg></span></div>
-                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>05</span><span style="display:flex;justify-content:space-between;align-items:center;">Authorization: RBAC &amp; Ownership<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-shield" /></svg></span></div>
-                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>06</span><span style="display:flex;justify-content:space-between;align-items:center;">Pagination: Offset vs Keyset (Base &amp; API)<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-pages" /></svg></span></div>
-                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>07</span><span style="display:flex;justify-content:space-between;align-items:center;">Caching với Cache-Aside Pattern<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-bolt" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>01</span><span style="display:flex;justify-content:space-between;align-items:center;">Request Lifecycle<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-middleware" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>02</span><span style="display:flex;justify-content:space-between;align-items:center;">Input Validation<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-filter" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>03</span><span style="display:flex;justify-content:space-between;align-items:center;">Error Handling<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-warn" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>04</span><span style="display:flex;justify-content:space-between;align-items:center;">Authentication<svg class="ic" width="21" height="21"><use href="#logo-jwt" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>05</span><span style="display:flex;justify-content:space-between;align-items:center;">Authorization<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-shield" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>06</span><span style="display:flex;justify-content:space-between;align-items:center;">Pagination<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-pages" /></svg></span></div>
+                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>07</span><span style="display:flex;justify-content:space-between;align-items:center;">Cache Redis<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-bolt" /></svg></span></div>
                 <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>08</span><span style="display:flex;justify-content:space-between;align-items:center;">Background Job &amp; Message Queue<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-queue" /></svg></span></div>
-                <div class="divider-item is-compact" style="padding: 11px 0; font-size: 21.5px;"><span>09</span><span style="display:flex;justify-content:space-between;align-items:center;">4 Lỗi BE Thường Gặp &amp; Cách Phòng Tránh<svg class="ic" width="21" height="21" style="color:#A3A3A3;"><use href="#ic-warn" /></svg></span></div>
               </div>
             </div>
           </div>
@@ -1940,7 +1939,7 @@
                   <tbody>
                     <tr>
                       <td><strong>Vai trò</strong></td>
-                      <td>Đính kèm header <code>Authorization: Bearer</code> trên mọi Request để xác định danh tính (<code>sub</code>, <code>role</code>).</td>
+                      <td>Cấp quyền truy cập API cho user.</td>
                     </tr>
                     <tr>
                       <td><strong>Xác thực</strong></td>
@@ -1973,7 +1972,7 @@
                   <tbody>
                     <tr>
                       <td><strong>Vai trò</strong></td>
-                      <td>Chỉ gửi tới endpoint <code>/auth/refresh</code> hoặc <code>/logout</code> để cấp lại Access Token mới.</td>
+                      <td>Cấp lại Access Token mới khi Access Token cũ hết hạn.</td>
                     </tr>
                     <tr>
                       <td><strong>Lưu trữ</strong></td>
@@ -2007,7 +2006,7 @@
       </section>
 
       <!-- SLIDE 16: AUTHORIZATION (RBAC & OWNERSHIP) -->
-      <section class="slide slide-swiss" id="slide-14" data-title="Role-Based Authorization">
+      <section class="slide slide-swiss" id="slide-14" data-title="Authorization">
         <header class="chrome-top">
           <div class="chrome-tag"><span class="chrome-dot"></span><span>02. API ARCHITECTURE · AUTHORIZATION</span></div>
           <span class="page-num">14 / 21</span>
@@ -2016,18 +2015,18 @@
           <div class="slide-header reveal d1">
             <div class="title-with-icon">
               <span class="title-badge"><svg class="ic" width="32" height="32"><use href="#ic-shield" /></svg></span>
-              <h1 class="slide-title" data-editable>Role-Based Authorization</h1>
+              <h1 class="slide-title" data-editable>Authorization</h1>
             </div>
           </div>
 
           <div class="panel panel-clean reveal d2" style="flex: 1; border: 1.5px solid var(--ink); padding: 28px 34px; justify-content: space-between; gap: 18px;">
-            <p class="panel-label panel-head-ic" style="color: var(--ok); font-size: 19px;"><svg class="ic" width="22" height="22"><use href="#ic-shield" /></svg>AUTHORIZATION — MÔ HÌNH PHÂN QUYỀN 2 LỚP (RBAC &amp; OWNERSHIP)</p>
+            <p class="panel-label panel-head-ic" style="color: var(--ok); font-size: 19px;"><svg class="ic" width="22" height="22"><use href="#ic-shield" /></svg>AUTHORIZATION — RBAC &amp; OWNERSHIP</p>
 
             <div style="display: flex; flex-direction: column; gap: 22px; flex: 1; justify-content: center;">
               <div style="background: #F6F6F4; border: 2px solid #111111; border-left: 10px solid #E63900; padding: 28px 34px;">
                 <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
                   <svg class="ic" width="32" height="32" style="color: #E63900;"><use href="#ic-shield" /></svg>
-                  <span class="mono" style="font-size: 22px; font-weight: 700; color: #E63900;">LỚP 1 — ROLE-BASED ACCESS CONTROL (RBAC)</span>
+                  <span class="mono" style="font-size: 22px; font-weight: 700; color: #E63900;">ROLE-BASED ACCESS CONTROL (RBAC)</span>
                 </div>
                 <p style="font-size: 24px; color: #111111; margin: 0 0 8px;">Kiểm tra theo vai trò (Role): ai được phép gọi nhóm chức năng nào (<code>ADMIN</code>, <code>MANAGER</code>, <code>MEMBER</code>).</p>
                 <p style="font-size: 21px; color: #4A4A4A; margin: 0;">Thực hiện sớm tại tầng <strong>Authorization Middleware</strong> trước khi đi sâu vào xử lý dữ liệu — không hợp lệ trả ngay <code>403 Forbidden</code>.</p>
@@ -2036,7 +2035,7 @@
               <div style="background: #F0FDFA; border: 2px solid #0F766E; border-left: 10px solid #0F766E; padding: 28px 34px;">
                 <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
                   <svg class="ic" width="32" height="32" style="color: #0F766E;"><use href="#ic-user-check" /></svg>
-                  <span class="mono" style="font-size: 22px; font-weight: 700; color: #0F766E;">LỚP 2 — OWNERSHIP CHECK (QUYỀN SỞ HỮU)</span>
+                  <span class="mono" style="font-size: 22px; font-weight: 700; color: #0F766E;">OWNERSHIP CHECK (QUYỀN SỞ HỮU)</span>
                 </div>
                 <p style="font-size: 24px; color: #111111; margin: 0 0 8px;">Kiểm tra bản ghi mục tiêu có đúng thuộc về người đang gọi hay không (<code>task.assigneeId === user.id</code>).</p>
                 <p style="font-size: 21px; color: #B91C1C; font-weight: 700; margin: 0;">Ngăn chặn lỗ hổng IDOR (đúng Role nhưng xem hoặc sửa trái phép dữ liệu của người khác).</p>
@@ -2055,7 +2054,7 @@
         </footer>
       </section>
 
-      <!-- SLIDE 15: PAGINATION (BASE MECHANISMS VS API PROTOCOLS) -->
+      <!-- SLIDE 15: PAGINATION (OFFSET VS KEYSET · DB TO API) -->
       <section class="slide slide-swiss" id="slide-15" data-title="Pagination">
         <header class="chrome-top">
           <div class="chrome-tag"><span class="chrome-dot"></span><span>02. API ARCHITECTURE · PAGINATION</span></div>
@@ -2065,59 +2064,75 @@
           <div class="slide-header reveal d1" style="margin-bottom: 16px;">
             <div class="title-with-icon">
               <span class="title-badge"><svg class="ic" width="32" height="32"><use href="#ic-pages" /></svg></span>
-              <h1 class="slide-title" data-editable>Pagination: Offset vs Keyset</h1>
+              <h1 class="slide-title" data-editable>Pagination</h1>
             </div>
           </div>
 
           <div class="two-col reveal d2" style="flex: 1; min-height: 0; gap: 36px;">
-            <div class="panel panel-err" style="padding: 24px 28px; justify-content: space-between;">
+            <div class="panel panel-err" style="padding: 22px 26px; justify-content: space-between;">
               <div>
-                <p class="panel-label">CƠ CHẾ NỀN 01 · ĐẾM VÀ BỎ QUA</p>
-                <h2 class="panel-title" style="margin-top: 6px; color: var(--err);">Offset-based</h2>
-                <div class="mono" style="margin-top: 14px; padding: 10px 14px; background: #FFFFFF; border: 1.5px solid var(--err); font-size: 17px; font-weight: 700; color: #111111;">
-                  LIMIT 20 OFFSET 39980
+                <p class="panel-label">CÁCH 1 · ĐẾM VÀ BỎ QUA</p>
+                <h2 class="panel-title" style="margin-top: 4px; color: var(--err);">Offset (Page)</h2>
+
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px;">
+                  <div style="background: #FFFFFF; border: 1.5px solid var(--err); padding: 10px 14px;">
+                    <div class="mono" style="font-size: 13px; font-weight: 700; color: var(--err); letter-spacing: 0.05em;">REQUEST</div>
+                    <div class="mono" style="font-size: 17px; font-weight: 700; color: #111111; margin-top: 2px;">GET /tasks?mode=offset&amp;page=3&amp;limit=20</div>
+                  </div>
+                  <div class="mono" style="text-align: center; font-size: 16px; font-weight: 700; color: var(--err); line-height: 1;">↓</div>
+                  <div style="background: #FFFFFF; border: 1.5px solid var(--err); padding: 10px 14px;">
+                    <div class="mono" style="font-size: 13px; font-weight: 700; color: var(--err); letter-spacing: 0.05em;">SERVICE</div>
+                    <div class="mono" style="font-size: 17px; font-weight: 700; color: #111111; margin-top: 2px;">skip = (page - 1) × limit</div>
+                  </div>
+                  <div class="mono" style="text-align: center; font-size: 16px; font-weight: 700; color: var(--err); line-height: 1;">↓</div>
+                  <div style="background: #FFFFFF; border: 1.5px solid var(--err); padding: 10px 14px;">
+                    <div class="mono" style="font-size: 13px; font-weight: 700; color: var(--err); letter-spacing: 0.05em;">SQL</div>
+                    <div class="mono" style="font-size: 17px; font-weight: 700; color: #111111; margin-top: 2px;">ORDER BY created_at DESC, id DESC LIMIT 20 OFFSET 40</div>
+                  </div>
+                  <div class="mono" style="text-align: center; font-size: 16px; font-weight: 700; color: var(--err); line-height: 1;">↓</div>
+                  <div style="background: #FFFFFF; border: 1.5px solid var(--err); padding: 10px 14px;">
+                    <div class="mono" style="font-size: 13px; font-weight: 700; color: var(--err); letter-spacing: 0.05em;">RESPONSE</div>
+                    <div class="mono" style="font-size: 17px; font-weight: 700; color: #111111; margin-top: 2px;">{ data, meta: { page, limit } }</div>
+                  </div>
                 </div>
-                <ul class="bullet-list" style="margin-top: 18px; gap: 14px;">
-                  <li style="font-size: 21px;"><strong>Cách chạy:</strong> Quét và bỏ qua <code>N</code> dòng đầu trước khi trả kết quả.</li>
-                  <li style="font-size: 21px;"><strong>Hiệu năng:</strong> Càng về trang sâu càng chậm (<code>O(N)</code>), tốn công đọc thừa.</li>
-                  <li style="font-size: 21px;"><strong>Ổn định:</strong> Dễ trùng hoặc sót dòng khi có thêm/xóa (<em>Page Drift</em>).</li>
-                </ul>
               </div>
-              <p class="mono" style="font-size: 15.5px; padding: 9px 14px; background: #FEE2E2; color: var(--err); font-weight: 700;">Hợp bảng ít trang, cần nhảy tới trang bất kỳ</p>
+              <p class="mono" style="font-size: 15.5px; padding: 10px 14px; background: #FEE2E2; color: var(--err); font-weight: 700; margin-top: 12px;">✗ Chậm dần ở trang sâu O(N), lệch trang khi dữ liệu đổi · Hợp: nhảy trang bất kỳ</p>
             </div>
 
-            <div class="panel panel-ok" style="padding: 24px 28px; justify-content: space-between;">
+            <div class="panel panel-ok" style="padding: 22px 26px; justify-content: space-between;">
               <div>
-                <p class="panel-label">CƠ CHẾ NỀN 02 · NEO KHÓA TRÊN INDEX</p>
-                <h2 class="panel-title" style="margin-top: 6px; color: var(--ok);">Keyset / Seek</h2>
-                <div class="mono" style="margin-top: 14px; padding: 10px 14px; background: #FFFFFF; border: 1.5px solid var(--ok); font-size: 17px; font-weight: 700; color: #111111;">
-                  WHERE (created_at, id) &lt; (?, ?) LIMIT 20
-                </div>
-                <ul class="bullet-list" style="margin-top: 18px; gap: 14px;">
-                  <li style="font-size: 21px;"><strong>Cách chạy:</strong> Neo theo khóa bản ghi cuối để nhảy thẳng trên B-Tree Index.</li>
-                  <li style="font-size: 21px;"><strong>Hiệu năng:</strong> Tốc độ ổn định (<code>O(log N)</code>) dù ở trang đầu hay trang 10.000.</li>
-                  <li style="font-size: 21px;"><strong>Ổn định:</strong> Không trùng/sót dòng dù dữ liệu thay đổi liên tục.</li>
-                </ul>
-              </div>
-              <p class="mono" style="font-size: 15.5px; padding: 9px 14px; background: #CCFBF1; color: var(--ok); font-weight: 700;">Hợp danh sách lớn, feed cuộn liên tục (Infinite Scroll)</p>
-            </div>
-          </div>
+                <p class="panel-label">CÁCH 2 · NEO KHÓA TRÊN INDEX</p>
+                <h2 class="panel-title" style="margin-top: 4px; color: var(--ok);">Keyset (Cursor)</h2>
 
-          <div class="panel panel-clean reveal d3" style="margin-top: 18px; flex: none; border: 1.5px solid var(--ink); border-left: 8px solid #111111; padding: 18px 26px; gap: 10px;">
-            <p class="panel-label" style="color: #111111; font-size: 16px;">LỚP GIAO TIẾP API / UI (CÁCH GỌI TỪ CLIENT ĐÈ LÊN 2 CƠ CHẾ GỐC)</p>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 36px;">
-              <div style="font-size: 20px; line-height: 1.4;">
-                <strong style="color: var(--warn);">Page-based</strong> (<code>?page=2000&amp;limit=20</code>) — Giao diện số trang UI; bên dưới dịch về <strong>Offset</strong> (<code>(page - 1) × limit</code>).
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px;">
+                  <div style="background: #FFFFFF; border: 1.5px solid var(--ok); padding: 10px 14px;">
+                    <div class="mono" style="font-size: 13px; font-weight: 700; color: var(--ok); letter-spacing: 0.05em;">REQUEST</div>
+                    <div class="mono" style="font-size: 17px; font-weight: 700; color: #111111; margin-top: 2px;">GET /tasks?cursor=eyJ..&amp;limit=20</div>
+                  </div>
+                  <div class="mono" style="text-align: center; font-size: 16px; font-weight: 700; color: var(--ok); line-height: 1;">↓</div>
+                  <div style="background: #FFFFFF; border: 1.5px solid var(--ok); padding: 10px 14px;">
+                    <div class="mono" style="font-size: 13px; font-weight: 700; color: var(--ok); letter-spacing: 0.05em;">SERVICE</div>
+                    <div class="mono" style="font-size: 17px; font-weight: 700; color: #111111; margin-top: 2px;">decode cursor → (createdAt, id)</div>
+                  </div>
+                  <div class="mono" style="text-align: center; font-size: 16px; font-weight: 700; color: var(--ok); line-height: 1;">↓</div>
+                  <div style="background: #FFFFFF; border: 1.5px solid var(--ok); padding: 10px 14px;">
+                    <div class="mono" style="font-size: 13px; font-weight: 700; color: var(--ok); letter-spacing: 0.05em;">SQL</div>
+                    <div class="mono" style="font-size: 17px; font-weight: 700; color: #111111; margin-top: 2px;">WHERE (created_at, id) &lt; (?, ?) ORDER BY … LIMIT 21</div>
+                  </div>
+                  <div class="mono" style="text-align: center; font-size: 16px; font-weight: 700; color: var(--ok); line-height: 1;">↓</div>
+                  <div style="background: #FFFFFF; border: 1.5px solid var(--ok); padding: 10px 14px;">
+                    <div class="mono" style="font-size: 13px; font-weight: 700; color: var(--ok); letter-spacing: 0.05em;">RESPONSE</div>
+                    <div class="mono" style="font-size: 17px; font-weight: 700; color: #111111; margin-top: 2px;">{ data, meta: { hasNextPage, nextCursor } }</div>
+                  </div>
+                </div>
               </div>
-              <div style="font-size: 20px; line-height: 1.4;">
-                <strong style="color: var(--ok);">Cursor-based</strong> (<code>?cursor=eyJ...&amp;limit=20</code>) — Token <code>nextCursor</code> ẩn cấu trúc DB; bên dưới thường cài bằng <strong>Keyset</strong>.
-              </div>
+              <p class="mono" style="font-size: 15.5px; padding: 10px 14px; background: #CCFBF1; color: var(--ok); font-weight: 700; margin-top: 12px;">✓ Ổn định O(log N) trên index, không trùng/sót · Hợp: danh sách lớn, infinite scroll</p>
             </div>
           </div>
         </div>
         <footer class="chrome-bottom">
           <span>Phần 02: Backend API Architecture</span>
-          <span>Cơ chế nền (Offset vs Keyset) &amp; Lớp giao tiếp API (Page · Cursor)</span>
+          <span>Offset (Page) vs Keyset (Cursor) · từ Database đến API</span>
         </footer>
       </section>
 
