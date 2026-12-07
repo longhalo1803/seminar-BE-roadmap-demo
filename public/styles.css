@@ -914,7 +914,7 @@ code {
 
 .mini-slide-card.is-active {
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
 }
 
 .mini-slide-head {
@@ -1838,10 +1838,14 @@ code {
 .demo-body[data-scale="xl"] .log-ts,
 .demo-body[data-scale="xl"] .log-tag { font-size: 14.5px; min-width: 108px; }
 
-@media (min-width: 961px) and (min-height: 680px) {
+@media (min-width: 961px) and (min-height: 820px) {
   .demo-body:not([data-scale="xl"]) {
     height: 100dvh;
     overflow-y: clip;
+  }
+  .demo-body:not([data-scale="xl"]) .runner-card {
+    max-height: 56dvh;
+    overflow-y: auto;
   }
 }
 
