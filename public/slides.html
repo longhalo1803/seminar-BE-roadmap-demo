@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="24 slides Seminar Backend Roadmap: Phần 01 Database (Chia bảng, Ràng buộc, Index, EXPLAIN, Transaction) và Phần 02 Kiến trúc Backend API."
+      content="23 slides Seminar Backend Roadmap: Bản đồ roadmap.sh/backend điểm xanh, Phần 01 Database, Phần 02 Kiến trúc Backend API và Live Demo TaskFlow API."
     />
     <title>Backend Roadmap — Database &amp; API Architecture</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1504,7 +1504,7 @@
               <span class="chrome-dot"></span
               ><span>SEMINAR KỸ THUẬT BACKEND</span>
             </div>
-            <span class="page-num">01 / 22</span>
+            <span class="page-num">01 / 23</span>
           </header>
           <div class="slide-main">
             <div class="hero-grid">
@@ -1561,17 +1561,156 @@
           </div>
           <footer class="chrome-bottom">
             <span>Database &amp; Backend API Architecture</span>
-            <span>22 Slides · Live Demo</span>
+            <span>23 Slides · Live Demo</span>
           </footer>
         </section>
 
-        <!-- SLIDE 02: TABLE OF CONTENTS -->
-        <section class="slide slide-swiss" id="slide-2" data-title="Mục lục">
+
+        <!-- SLIDE 02: BACKEND ROADMAP OVERVIEW -->
+        <section
+          class="slide slide-swiss"
+          id="slide-2"
+          data-title="Bản đồ Roadmap"
+        >
+          <header class="chrome-top">
+            <div class="chrome-tag">
+              <span class="chrome-dot is-ok"></span
+              ><span>BACKEND ROADMAP (ROADMAP.SH/BACKEND)</span>
+            </div>
+            <span class="page-num">02 / 23</span>
+          </header>
+          <div class="slide-main">
+            <div class="slide-header reveal d1" style="margin-bottom: 12px">
+              <h1 class="slide-title" data-editable style="color: red">
+                Tổng quan BE roadmap
+              </h1>
+            </div>
+            <div
+              class="diagram-frame reveal d2"
+              style="flex: 1; min-height: 0; padding: 14px 24px; background: #f6f6f4"
+            >
+              <svg viewBox="0 0 1040 692" style="width: 100%; height: 100%; display: block" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="be-roadmap-title be-roadmap-desc">
+        <title id="be-roadmap-title">Bản đồ Backend Roadmap và điểm xanh hôm nay</title>
+        <desc id="be-roadmap-desc">Sơ đồ 3 tầng của roadmap.sh/backend gồm Nền tảng đã có, Cụm điểm xanh hôm nay (Relational Databases, APIs, Redis Caching và Queue) và Các buổi chia sẻ tiếp theo.</desc>
+        <defs>
+          <marker id="rm-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#4a4a4a"/>
+          </marker>
+          <marker id="rm-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#0f766e"/>
+          </marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="100%" height="100%" fill="#f6f6f4"/>
+
+        <!-- ZONES (drawn before arrows and nodes) -->
+        <!-- Zone 1: Foundation -->
+        <rect x="40" y="28" width="960" height="144" rx="8" fill="rgba(17,17,17,0.02)" stroke="rgba(17,17,17,0.16)" stroke-width="0.8" stroke-dasharray="4,3"/>
+
+        <!-- Zone 2: Today's Green Focus -->
+        <rect x="40" y="212" width="960" height="244" rx="8" fill="rgba(15,118,110,0.06)" stroke="#0f766e" stroke-width="1.6"/>
+
+        <!-- Zone 3: Upcoming Sessions -->
+        <rect x="40" y="496" width="960" height="168" rx="8" fill="rgba(17,17,17,0.02)" stroke="rgba(17,17,17,0.16)" stroke-width="0.8" stroke-dasharray="4,3"/>
+
+        <!-- CONNECTORS (drawn before nodes) -->
+        <!-- Row 1 horizontal -->
+        <line x1="340" y1="110" x2="384" y2="110" stroke="#4a4a4a" stroke-width="1.2" marker-end="url(#rm-arrow)"/>
+        <line x1="656" y1="110" x2="700" y2="110" stroke="#4a4a4a" stroke-width="1.2" marker-end="url(#rm-arrow)"/>
+        <!-- Row 1 -> Row 2 elbow -->
+        <path d="M 836,152 V 184 Q 836,192 828,192 H 212 Q 204,192 204,200 V 260" fill="none" stroke="#0f766e" stroke-width="1.6" marker-end="url(#rm-arrow-accent)"/>
+        <!-- Row 2 horizontal (focal green flow) -->
+        <line x1="340" y1="342" x2="384" y2="342" stroke="#0f766e" stroke-width="2" marker-end="url(#rm-arrow-accent)"/>
+        <line x1="656" y1="342" x2="700" y2="342" stroke="#0f766e" stroke-width="2" marker-end="url(#rm-arrow-accent)"/>
+        <!-- Row 2 -> Row 3 elbow -->
+        <path d="M 836,424 V 468 Q 836,476 828,476 H 212 Q 204,476 204,484 V 544" fill="none" stroke="#4a4a4a" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rm-arrow)"/>
+        <!-- Row 3 horizontal -->
+        <line x1="340" y1="590" x2="384" y2="590" stroke="#4a4a4a" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rm-arrow)"/>
+        <line x1="656" y1="590" x2="700" y2="590" stroke="#4a4a4a" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rm-arrow)"/>
+
+        <!-- NODES -->
+        <!-- Node 01: Internet & HTTP -->
+        <rect x="68" y="68" width="272" height="84" rx="6" fill="#f6f6f4"/>
+        <rect x="68" y="68" width="272" height="84" rx="6" fill="rgba(17,17,17,0.03)" stroke="rgba(17,17,17,0.28)" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="76" y="76" width="52" height="16" rx="2" fill="transparent" stroke="rgba(17,17,17,0.3)" stroke-width="0.8"/>
+        <text x="102" y="88" fill="#4a4a4a" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">01·WEB</text>
+        <text x="204" y="114" fill="#111111" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Internet, HTTP &amp; OS</text>
+        <text x="204" y="136" fill="#4a4a4a" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">DNS · TCP/IP · REST</text>
+
+        <!-- Node 02: Language & Runtime -->
+        <rect x="384" y="68" width="272" height="84" rx="6" fill="#f6f6f4"/>
+        <rect x="384" y="68" width="272" height="84" rx="6" fill="rgba(17,17,17,0.03)" stroke="rgba(17,17,17,0.28)" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="392" y="76" width="56" height="16" rx="2" fill="transparent" stroke="rgba(17,17,17,0.3)" stroke-width="0.8"/>
+        <text x="420" y="88" fill="#4a4a4a" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">02·LANG</text>
+        <text x="520" y="114" fill="#111111" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ngôn ngữ &amp; Runtime</text>
+        <text x="520" y="136" fill="#4a4a4a" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TypeScript · Node · NestJS</text>
+
+        <!-- Node 03: Git & Terminal -->
+        <rect x="700" y="68" width="272" height="84" rx="6" fill="#f6f6f4"/>
+        <rect x="700" y="68" width="272" height="84" rx="6" fill="rgba(17,17,17,0.03)" stroke="rgba(17,17,17,0.28)" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="708" y="76" width="56" height="16" rx="2" fill="transparent" stroke="rgba(17,17,17,0.3)" stroke-width="0.8"/>
+        <text x="736" y="88" fill="#4a4a4a" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">03·TOOL</text>
+        <text x="836" y="114" fill="#111111" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Git, Linux &amp; Terminal</text>
+        <text x="836" y="136" fill="#4a4a4a" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Repo · CLI · Docker Compose</text>
+
+        <!-- Node 04: Relational Databases (GREEN FOCAL) -->
+        <rect x="68" y="260" width="272" height="164" rx="6" fill="#f6f6f4"/>
+        <rect x="68" y="260" width="272" height="164" rx="6" fill="rgba(15,118,110,0.10)" stroke="#0f766e" stroke-width="2"/>
+        <text x="204" y="308" fill="#111111" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Relational Databases</text>
+        <text x="204" y="340" fill="#4a4a4a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">3NF vs Denorm · PK / FK / UQ</text>
+        <text x="204" y="366" fill="#4a4a4a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">B-Tree Index · EXPLAIN ANALYZE</text>
+        <text x="204" y="392" fill="#0f766e" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ACID · Transaction</text>
+
+        <!-- Node 05: Learn about APIs (GREEN FOCAL) -->
+        <rect x="384" y="260" width="272" height="164" rx="6" fill="#f6f6f4"/>
+        <rect x="384" y="260" width="272" height="164" rx="6" fill="rgba(15,118,110,0.10)" stroke="#0f766e" stroke-width="2"/>
+        <text x="520" y="308" fill="#111111" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Learn about APIs</text>
+        <text x="520" y="340" fill="#4a4a4a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Lifecycle 5 lớp · Validation</text>
+        <text x="520" y="366" fill="#4a4a4a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Error Filter · JWT Rotation</text>
+        <text x="520" y="392" fill="#0f766e" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">RBAC · Ownership · Keyset</text>
+
+        <!-- Node 06: Redis Caching & Queue (GREEN HIGHLIGHTED) -->
+        <rect x="700" y="260" width="272" height="164" rx="6" fill="#f6f6f4"/>
+        <rect x="700" y="260" width="272" height="164" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+        <text x="836" y="316" fill="#111111" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Caching &amp; Async Queue</text>
+        <text x="836" y="348" fill="#4a4a4a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Redis Cache-Aside (RAM)</text>
+        <text x="836" y="376" fill="#0f766e" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Background Job</text>
+
+        <!-- Node 07: Testing & CI/CD -->
+        <rect x="68" y="544" width="272" height="92" rx="6" fill="#f6f6f4"/>
+        <rect x="68" y="544" width="272" height="92" rx="6" fill="rgba(17,17,17,0.02)" stroke="rgba(17,17,17,0.22)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="204" y="584" fill="#4a4a4a" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Testing, Docker &amp; CI/CD</text>
+        <text x="204" y="610" fill="#595959" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Unit / E2E · Container · Deploy</text>
+
+        <!-- Node 08: Architecture & Brokers -->
+        <rect x="384" y="544" width="272" height="92" rx="6" fill="#f6f6f4"/>
+        <rect x="384" y="544" width="272" height="92" rx="6" fill="rgba(17,17,17,0.02)" stroke="rgba(17,17,17,0.22)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="520" y="584" fill="#4a4a4a" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Architecture &amp; Brokers</text>
+        <text x="520" y="610" fill="#595959" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Microservices · Kafka · Event</text>
+
+        <!-- Node 09: Observability & Scaling -->
+        <rect x="700" y="544" width="272" height="92" rx="6" fill="#f6f6f4"/>
+        <rect x="700" y="544" width="272" height="92" rx="6" fill="rgba(17,17,17,0.02)" stroke="rgba(17,17,17,0.22)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="836" y="584" fill="#4a4a4a" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Observability &amp; Scaling</text>
+        <text x="836" y="610" fill="#595959" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Metrics · Tracing · DB Sharding</text>
+
+      </svg>
+            </div>
+          </div>
+          <footer class="chrome-bottom">
+            <span></span>
+            <span></span>
+          </footer>
+        </section>
+
+        <!-- SLIDE 03: TABLE OF CONTENTS -->
+        <section class="slide slide-swiss" id="slide-3" data-title="Mục lục">
           <header class="chrome-top">
             <div class="chrome-tag">
               <span class="chrome-dot"></span><span>MỤC LỤC</span>
             </div>
-            <span class="page-num">02 / 22</span>
+            <span class="page-num">03 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1">
@@ -1583,7 +1722,7 @@
                 style="justify-content: space-between"
               >
                 <div>
-                  <p class="panel-label">PHẦN 01 · SLIDE 03–09</p>
+                  <p class="panel-label">PHẦN 01 · SLIDE 04–10</p>
                   <div class="panel-head-ic" style="margin-top: 10px">
                     <svg
                       class="ic"
@@ -1645,7 +1784,7 @@
                 "
               >
                 <div>
-                  <p class="panel-label">PHẦN 02 · SLIDE 10–19</p>
+                  <p class="panel-label">PHẦN 02 · SLIDE 11–20</p>
                   <div class="panel-head-ic" style="margin-top: 10px">
                     <svg
                       class="ic"
@@ -1709,7 +1848,7 @@
                 style="justify-content: space-between"
               >
                 <div>
-                  <p class="panel-label">PHẦN 03 · SLIDE 20–22</p>
+                  <p class="panel-label">PHẦN 03 · SLIDE 21–23</p>
                   <div class="panel-head-ic" style="margin-top: 10px">
                     <svg
                       class="ic"
@@ -1773,14 +1912,14 @@
         <!-- SLIDE 03: SECTION DIVIDER 01 DATABASE -->
         <section
           class="slide slide-swiss is-dark"
-          id="slide-3"
+          id="slide-4"
           data-title="Phần 01: Database"
         >
           <header class="chrome-top">
             <div class="chrome-tag">
               <span class="chrome-dot"></span><span>PHẦN 01 · DATABASE</span>
             </div>
-            <span class="page-num">03 / 22</span>
+            <span class="page-num">04 / 23</span>
           </header>
           <div class="slide-main">
             <div class="divider-layout">
@@ -1892,7 +2031,7 @@
         <!-- SLIDE 04: PROBLEM & SOLUTION - TABLE SPLITTING -->
         <section
           class="slide slide-swiss"
-          id="slide-4"
+          id="slide-5"
           data-title="Bài toán Chia bảng"
         >
           <header class="chrome-top">
@@ -1900,7 +2039,7 @@
               <span class="chrome-dot"></span
               ><span>01. DATABASE · BÀI TOÁN &amp; CÁCH LÀM</span>
             </div>
-            <span class="page-num">04 / 22</span>
+            <span class="page-num">05 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1">
@@ -2325,7 +2464,7 @@
         <!-- SLIDE 05: TECHNIQUE - NORMALIZATION (1NF-3NF) & DENORMALIZATION -->
         <section
           class="slide slide-swiss"
-          id="slide-5"
+          id="slide-6"
           data-title="Chuẩn hóa & Phi chuẩn hóa"
         >
           <header class="chrome-top">
@@ -2333,7 +2472,7 @@
               <span class="chrome-dot"></span
               ><span>01. DATABASE · KỸ THUẬT</span>
             </div>
-            <span class="page-num">05 / 22</span>
+            <span class="page-num">06 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1" style="margin-bottom: 14px">
@@ -3015,7 +3154,7 @@
         <!-- SLIDE 06: TABLE DESIGN & CONSTRAINTS -->
         <section
           class="slide slide-swiss"
-          id="slide-6"
+          id="slide-7"
           data-title="Table Design & Constraints"
         >
           <header class="chrome-top">
@@ -3023,7 +3162,7 @@
               <span class="chrome-dot"></span
               ><span>01. DATABASE · THIẾT KẾ BẢNG &amp; RÀNG BUỘC</span>
             </div>
-            <span class="page-num">06 / 22</span>
+            <span class="page-num">07 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1">
@@ -3594,13 +3733,13 @@
           </footer>
         </section>
         <!-- SLIDE 07: INDEX - PROBLEM & CORE CONCEPTS -->
-        <section class="slide slide-swiss" id="slide-7" data-title="Index">
+        <section class="slide slide-swiss" id="slide-8" data-title="Index">
           <header class="chrome-top">
             <div class="chrome-tag">
               <span class="chrome-dot"></span
               ><span>01. DATABASE · BÀI TOÁN &amp; INDEX</span>
             </div>
-            <span class="page-num">07 / 22</span>
+            <span class="page-num">08 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1" style="margin-bottom: 14px">
@@ -4385,7 +4524,7 @@
         <!-- SLIDE 08: READING EXPLAIN -->
         <section
           class="slide slide-swiss"
-          id="slide-8"
+          id="slide-9"
           data-title="Reading EXPLAIN"
         >
           <header class="chrome-top">
@@ -4393,7 +4532,7 @@
               <span class="chrome-dot"></span
               ><span>01. DATABASE · KIỂM CHỨNG HIỆU NĂNG</span>
             </div>
-            <span class="page-num">08 / 22</span>
+            <span class="page-num">09 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1" style="margin-bottom: 14px">
@@ -4604,7 +4743,7 @@
         <!-- SLIDE 09: TRANSACTION & ACID -->
         <section
           class="slide slide-swiss"
-          id="slide-9"
+          id="slide-10"
           data-title="Transaction & ACID"
         >
           <header class="chrome-top">
@@ -4612,7 +4751,7 @@
               <span class="chrome-dot"></span
               ><span>01. DATABASE · TRANSACTION &amp; ACID</span>
             </div>
-            <span class="page-num">09 / 22</span>
+            <span class="page-num">10 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1" style="margin-bottom: 12px">
@@ -5088,7 +5227,7 @@
         <!-- SLIDE 10: SECTION DIVIDER 02 API ARCHITECTURE -->
         <section
           class="slide slide-swiss is-dark"
-          id="slide-10"
+          id="slide-11"
           data-title="Phần 02: API Architecture"
         >
           <header class="chrome-top">
@@ -5096,7 +5235,7 @@
               <span class="chrome-dot"></span
               ><span>PHẦN 02 · BACKEND API ARCHITECTURE</span>
             </div>
-            <span class="page-num">10 / 22</span>
+            <span class="page-num">11 / 23</span>
           </header>
           <div class="slide-main">
             <div class="divider-layout">
@@ -5264,7 +5403,7 @@
         <!-- SLIDE 11: REQUEST LIFECYCLE -->
         <section
           class="slide slide-swiss"
-          id="slide-11"
+          id="slide-12"
           data-title="Request Lifecycle"
         >
           <header class="chrome-top">
@@ -5272,7 +5411,7 @@
               <span class="chrome-dot"></span
               ><span>02. API ARCHITECTURE · REQUEST LIFECYCLE</span>
             </div>
-            <span class="page-num">11 / 22</span>
+            <span class="page-num">12 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1">
@@ -5741,7 +5880,7 @@
         <!-- SLIDE 12: INPUT VALIDATION -->
         <section
           class="slide slide-swiss"
-          id="slide-12"
+          id="slide-13"
           data-title="Input Validation"
         >
           <header class="chrome-top">
@@ -5749,7 +5888,7 @@
               <span class="chrome-dot"></span
               ><span>02. API ARCHITECTURE · INPUT VALIDATION</span>
             </div>
-            <span class="page-num">12 / 22</span>
+            <span class="page-num">13 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1">
@@ -5847,7 +5986,7 @@
         <!-- SLIDE 13: ERROR HANDLING -->
         <section
           class="slide slide-swiss"
-          id="slide-13"
+          id="slide-14"
           data-title="Error Handling"
         >
           <header class="chrome-top">
@@ -5855,7 +5994,7 @@
               <span class="chrome-dot"></span
               ><span>02. API ARCHITECTURE · ERROR HANDLING</span>
             </div>
-            <span class="page-num">13 / 22</span>
+            <span class="page-num">14 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1">
@@ -5955,7 +6094,7 @@
         <!-- SLIDE 14: AUTHENTICATION PROBLEM - WHY NOT 1 TOKEN -->
         <section
           class="slide slide-swiss"
-          id="slide-14"
+          id="slide-15"
           data-title="Bài toán Đăng nhập JWT"
         >
           <header class="chrome-top">
@@ -5963,7 +6102,7 @@
               <span class="chrome-dot"></span
               ><span>02. API ARCHITECTURE · BÀI TOÁN ĐĂNG NHẬP</span>
             </div>
-            <span class="page-num">14 / 22</span>
+            <span class="page-num">15 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1" style="margin-bottom: 14px">
@@ -6331,7 +6470,7 @@
         <!-- SLIDE 15: TECHNIQUE - JWT & REFRESH TOKEN ROTATION -->
         <section
           class="slide slide-swiss"
-          id="slide-15"
+          id="slide-16"
           data-title="JWT & Refresh Token Rotation"
         >
           <header class="chrome-top">
@@ -6339,7 +6478,7 @@
               <span class="chrome-dot"></span
               ><span>02. API ARCHITECTURE · KỸ THUẬT AUTHENTICATION</span>
             </div>
-            <span class="page-num">15 / 22</span>
+            <span class="page-num">16 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1" style="margin-bottom: 12px">
@@ -6725,7 +6864,7 @@
         <!-- SLIDE 16: AUTHORIZATION (RBAC & OWNERSHIP) -->
         <section
           class="slide slide-swiss"
-          id="slide-16"
+          id="slide-17"
           data-title="Authorization: RBAC & Ownership"
         >
           <header class="chrome-top">
@@ -6733,7 +6872,7 @@
               <span class="chrome-dot"></span
               ><span>02. API ARCHITECTURE · AUTHORIZATION</span>
             </div>
-            <span class="page-num">16 / 22</span>
+            <span class="page-num">17 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1">
@@ -6894,7 +7033,7 @@
         <!-- SLIDE 17: PAGINATION PROBLEM -->
         <section
           class="slide slide-swiss"
-          id="slide-17"
+          id="slide-18"
           data-title="Bài toán Phân trang"
         >
           <header class="chrome-top">
@@ -6902,7 +7041,7 @@
               <span class="chrome-dot"></span
               ><span>02. API ARCHITECTURE · BÀI TOÁN PHÂN TRANG</span>
             </div>
-            <span class="page-num">17 / 22</span>
+            <span class="page-num">18 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1" style="margin-bottom: 10px">
@@ -7310,7 +7449,7 @@
         <!-- SLIDE 18: TECHNIQUE - PAGINATION (OFFSET VS KEYSET) -->
         <section
           class="slide slide-swiss"
-          id="slide-18"
+          id="slide-19"
           data-title="Pagination: Offset vs Keyset"
         >
           <header class="chrome-top">
@@ -7318,7 +7457,7 @@
               <span class="chrome-dot"></span
               ><span>02. API ARCHITECTURE · KỸ THUẬT PAGINATION</span>
             </div>
-            <span class="page-num">18 / 22</span>
+            <span class="page-num">19 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1" style="margin-bottom: 14px">
@@ -7678,7 +7817,7 @@
         <!-- SLIDE 19: REDIS CACHING (CACHE-ASIDE) -->
         <section
           class="slide slide-swiss"
-          id="slide-19"
+          id="slide-20"
           data-title="Redis Caching"
         >
           <header class="chrome-top">
@@ -7686,7 +7825,7 @@
               <span class="chrome-dot"></span
               ><span>02. API ARCHITECTURE · CACHING</span>
             </div>
-            <span class="page-num">19 / 22</span>
+            <span class="page-num">20 / 23</span>
           </header>
           <div class="slide-main">
             <div class="slide-header reveal d1">
@@ -8194,13 +8333,13 @@
         </section>
 
         <!-- SLIDE 22: LIVE DEMO TRANSITION -->
-        <section class="slide slide-swiss" id="slide-20" data-title="Live Demo">
+        <section class="slide slide-swiss" id="slide-21" data-title="Live Demo">
           <header class="chrome-top">
             <div class="chrome-tag">
               <span class="chrome-dot is-ok"></span
               ><span>PHẦN 03 · LIVE DEMO</span>
             </div>
-            <span class="page-num">20 / 22</span>
+            <span class="page-num">21 / 23</span>
           </header>
           <div class="slide-main">
             <div
@@ -8576,13 +8715,13 @@
         </section>
 
         <!-- SLIDE 23: KEY TAKEAWAYS / SUMMARY -->
-        <section class="slide slide-swiss" id="slide-21" data-title="Tổng kết">
+        <section class="slide slide-swiss" id="slide-22" data-title="Tổng kết">
           <header class="chrome-top">
             <div class="chrome-tag">
               <span class="chrome-dot"></span
               ><span>TỔNG KẾT · CHECKLIST CHO JUNIOR</span>
             </div>
-            <span class="page-num">21 / 22</span>
+            <span class="page-num">22 / 23</span>
           </header>
           <div class="slide-main">
             <div
@@ -8691,6 +8830,26 @@
                 </div>
               </div>
             </div>
+            <div
+              class="reveal d4"
+              style="
+                margin-top: 16px;
+                padding: 12px 20px;
+                background: #f0fdfa;
+                border: 1.5px solid var(--ok);
+                border-left: 8px solid var(--ok);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-size: 19px;
+              "
+            >
+              <span>
+                <strong style="color: var(--ok)">Chặng tiếp theo trên Roadmap:</strong>
+                Testing &amp; CI/CD · Docker/K8s · Message Brokers · Observability &amp; DB Scaling
+              </span>
+              <span class="mono" style="font-size: 15px; color: var(--ok)">roadmap.sh/backend</span>
+            </div>
           </div>
           <footer class="chrome-bottom">
             <span>Tổng kết nội dung</span>
@@ -8701,7 +8860,7 @@
         <!-- SLIDE 24: CLOSING & Q&A -->
         <section
           class="slide slide-swiss is-dark"
-          id="slide-22"
+          id="slide-23"
           data-title="Q&A"
         >
           <header class="chrome-top">
@@ -8709,7 +8868,7 @@
               <span class="chrome-dot"></span
               ><span>KẾT THÚC &amp; HỎI ĐÁP</span>
             </div>
-            <span class="page-num">22 / 22</span>
+            <span class="page-num">23 / 23</span>
           </header>
           <div class="slide-main" style="justify-content: center">
             <div
@@ -8773,7 +8932,7 @@
     <!-- External Navigation Controls -->
     <nav class="deck-controls" aria-label="Điều khiển slide">
       <button class="ctrl-btn" id="btnPrev" type="button">← Trước</button>
-      <span class="ctrl-counter" id="slideCounter">01 / 22</span>
+      <span class="ctrl-counter" id="slideCounter">01 / 23</span>
       <button class="ctrl-btn" id="btnNext" type="button">Sau →</button>
       <div class="ctrl-progress" aria-hidden="true">
         <div class="ctrl-progress-bar" id="progressBar"></div>
@@ -8951,7 +9110,7 @@
       class SlideInlineEditor {
         constructor() {
           this.isActive = false;
-          this.storageKey = 'taskflow-slides-v9-edits';
+          this.storageKey = 'taskflow-slides-v10-edits';
           this.editToggle = document.getElementById('editToggle');
           this.hotzone = document.querySelector('.edit-hotzone');
           this.editables = Array.from(
