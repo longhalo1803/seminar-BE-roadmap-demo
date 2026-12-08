@@ -4494,7 +4494,12 @@
                       >
                       + Sort
                     </td>
-                    <td><code>est=20</code> / quét <code>500k</code></td>
+                    <td>
+                      <code>est=20</code> / <code>act=20</code><br /><span
+                        style="font-size: 15px; color: #4a4a4a"
+                        >(quét 500k dòng)</span
+                      >
+                    </td>
                     <td><strong style="color: var(--err)">450.000</strong></td>
                     <td><code>8.622 read</code></td>
                     <td>
@@ -4537,7 +4542,8 @@
                   1. SCAN TYPE
                 </p>
                 <p style="font-size: 18.5px; font-weight: 700">
-                  <code>Seq Scan</code> = quét cả bảng (thiếu/sai Index)
+                  Cách DB đọc: <code>Seq Scan</code> (cả bảng) vs
+                  <code>Index Scan</code> (chỉ mục)
                 </p>
               </div>
               <div
@@ -4552,7 +4558,8 @@
                   2. EST VS ACTUAL
                 </p>
                 <p style="font-size: 18.5px; font-weight: 700">
-                  Lệch nhau quá xa = thống kê DB đã cũ (<code>ANALYZE</code>)
+                  Dự kiến vs thực tế: lệch xa = thống kê cũ (cần
+                  <code>ANALYZE</code>)
                 </p>
               </div>
               <div
@@ -4567,7 +4574,7 @@
                   3. ROWS REMOVED
                 </p>
                 <p style="font-size: 18.5px; font-weight: 700">
-                  Số dòng đọc thừa rồi mới lọc vứt đi
+                  Số dòng đọc thừa rồi mới lọc bỏ — càng gần 0 càng tốt
                 </p>
               </div>
               <div
@@ -4582,8 +4589,8 @@
                   4. BUFFERS &amp; TIME
                 </p>
                 <p style="font-size: 18.5px; font-weight: 700">
-                  <code>hit</code> (RAM) vs <code>read</code> (đĩa) · nhanh hơn
-                  ~602×
+                  <code>hit</code> (RAM) vs <code>read</code> (đĩa) quyết định
+                  độ trễ thực thi
                 </p>
               </div>
             </div>
