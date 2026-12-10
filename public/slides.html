@@ -1624,33 +1624,27 @@
         <line x1="340" y1="342" x2="384" y2="342" stroke="#0f766e" stroke-width="2" marker-end="url(#rm-arrow-accent)"/>
         <line x1="656" y1="342" x2="700" y2="342" stroke="#0f766e" stroke-width="2" marker-end="url(#rm-arrow-accent)"/>
         <!-- Row 2 -> Row 3 elbow -->
-        <path d="M 836,424 V 468 Q 836,476 828,476 H 212 Q 204,476 204,484 V 544" fill="none" stroke="#4a4a4a" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rm-arrow)"/>
+        <path d="M 836,424 V 468 Q 836,476 828,476 H 212 Q 204,476 204,484 V 544" fill="none" stroke="#4a4a4a" stroke-width="1.2" marker-end="url(#rm-arrow)"/>
         <!-- Row 3 horizontal -->
-        <line x1="340" y1="590" x2="384" y2="590" stroke="#4a4a4a" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rm-arrow)"/>
-        <line x1="656" y1="590" x2="700" y2="590" stroke="#4a4a4a" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#rm-arrow)"/>
+        <line x1="340" y1="590" x2="384" y2="590" stroke="#4a4a4a" stroke-width="1.2" marker-end="url(#rm-arrow)"/>
+        <line x1="656" y1="590" x2="700" y2="590" stroke="#4a4a4a" stroke-width="1.2" marker-end="url(#rm-arrow)"/>
 
         <!-- NODES -->
         <!-- Node 01: Internet & HTTP -->
         <rect x="68" y="68" width="272" height="84" rx="6" fill="#f6f6f4"/>
         <rect x="68" y="68" width="272" height="84" rx="6" fill="rgba(17,17,17,0.03)" stroke="rgba(17,17,17,0.28)" stroke-width="1" stroke-dasharray="4,3"/>
-        <rect x="76" y="76" width="52" height="16" rx="2" fill="transparent" stroke="rgba(17,17,17,0.3)" stroke-width="0.8"/>
-        <text x="102" y="88" fill="#4a4a4a" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">01·WEB</text>
         <text x="204" y="114" fill="#111111" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Internet, HTTP &amp; OS</text>
         <text x="204" y="136" fill="#4a4a4a" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">DNS · TCP/IP · REST</text>
 
         <!-- Node 02: Language & Runtime -->
         <rect x="384" y="68" width="272" height="84" rx="6" fill="#f6f6f4"/>
         <rect x="384" y="68" width="272" height="84" rx="6" fill="rgba(17,17,17,0.03)" stroke="rgba(17,17,17,0.28)" stroke-width="1" stroke-dasharray="4,3"/>
-        <rect x="392" y="76" width="56" height="16" rx="2" fill="transparent" stroke="rgba(17,17,17,0.3)" stroke-width="0.8"/>
-        <text x="420" y="88" fill="#4a4a4a" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">02·LANG</text>
         <text x="520" y="114" fill="#111111" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ngôn ngữ &amp; Runtime</text>
         <text x="520" y="136" fill="#4a4a4a" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TypeScript · Node · NestJS</text>
 
         <!-- Node 03: Git & Terminal -->
         <rect x="700" y="68" width="272" height="84" rx="6" fill="#f6f6f4"/>
         <rect x="700" y="68" width="272" height="84" rx="6" fill="rgba(17,17,17,0.03)" stroke="rgba(17,17,17,0.28)" stroke-width="1" stroke-dasharray="4,3"/>
-        <rect x="708" y="76" width="56" height="16" rx="2" fill="transparent" stroke="rgba(17,17,17,0.3)" stroke-width="0.8"/>
-        <text x="736" y="88" fill="#4a4a4a" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">03·TOOL</text>
         <text x="836" y="114" fill="#111111" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Git, Linux &amp; Terminal</text>
         <text x="836" y="136" fill="#4a4a4a" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Repo · CLI · Docker Compose</text>
 
@@ -3287,7 +3281,7 @@
                   stroke="#111111"
                   stroke-width="2.5"
                 />
-                <rect x="550" y="45" width="440" height="54" fill="#111111" />
+                <rect x="550" y="45" width="440" height="65" fill="#111111" />
                 <use
                   href="#ic-table"
                   x="568"
@@ -3335,6 +3329,16 @@
                 >
                   name, created_at
                 </text>
+                <text
+                  x="574"
+                  y="258"
+                  fill="#4A4A4A"
+                  font-family="JetBrains Mono"
+                  font-size="18"
+                >
+                  task_count
+                </text>
+                
 
                 <!-- REFRESH TOKENS -->
                 <rect
@@ -8369,7 +8373,7 @@
                   href="/demo.html"
                   target="_blank"
                   rel="noopener"
-                  >Mở Demo UI (/demo.html)</a
+                  >Mở Demo UI</a
                 >
                 <a
                   class="ctrl-btn"
@@ -8743,14 +8747,6 @@
                   Tổng kết: Nhớ gì khi làm Backend?
                 </h1>
               </div>
-              <a
-                class="demo-pill-link"
-                style="font-size: 17px; padding: 10px 18px"
-                href="/slides-advanced.html"
-                target="_blank"
-                rel="noopener"
-                >→ Mở Slide Kiến thức Nâng cao (/slides-advanced.html)</a
-              >
             </div>
 
             <div class="two-col" style="flex: 1; min-height: 0">
@@ -8903,20 +8899,12 @@
                 "
               >
                 <a
-                  class="ctrl-btn is-accent"
-                  style="padding: 12px 22px; font-size: 18px"
-                  href="/slides-advanced.html"
-                  target="_blank"
-                  rel="noopener"
-                  >→ Mở Slide Kiến thức Nâng cao (/slides-advanced.html)</a
-                >
-                <a
                   class="ctrl-btn"
                   style="padding: 12px 22px; font-size: 18px"
                   href="/demo.html"
                   target="_blank"
                   rel="noopener"
-                  >Mở Demo UI (/demo.html)</a
+                  >Mở Demo</a
                 >
               </div>
             </div>
