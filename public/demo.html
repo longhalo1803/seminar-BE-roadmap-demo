@@ -1888,7 +1888,7 @@
                 </span>
                 <div class="trace-node-body">
                   <div class="trace-node-name" id="node-2-name">
-                    2. Middleware (RequestLoggerMiddleware)
+                    2. RequestLogging
                   </div>
                   <div class="trace-node-msg" id="node-2-msg">
                     Mở RequestContext đếm X-Query-Count và ghi log HTTP.
@@ -3672,7 +3672,7 @@ Chưa có phản hồi JSON nào.</pre>
           : `/api/v1/${rawPath}`;
         const suffix = responseTime ? ` (${responseTime})` : '';
         return {
-          name: '2. Middleware (RequestLoggerMiddleware)',
+          name: '2. RequestLogging',
           status: 'pass',
           badgeText: 'Đi qua',
           msg: `Mở RequestContext đếm X-Query-Count cho ${method} ${safePath}.`,
