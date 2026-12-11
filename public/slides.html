@@ -2570,44 +2570,45 @@
                     viewBox="0 -16 420 242"
                     width="100%"
                     style="margin-top: 4px; height: 255px"
-                    aria-label="Minh họa 2NF: tách cột phụ thuộc nửa khóa về bảng riêng"
+                    aria-label="Minh họa 2NF: tách bảng task_tags để tránh lặp title"
                   >
                     <!-- Tên bảng lỗi -->
-                    <text x="10" y="-2" fill="#B91C1C" font-family="JetBrains Mono" font-size="11.5" font-weight="700">bảng task_tags</text>
+                    <text x="10" y="-2" fill="#B91C1C" font-family="JetBrains Mono" font-size="11.5" font-weight="700">bảng tasks (từ 1NF · lặp title)</text>
                     <!-- Bảng lỗi (chưa 2NF) -->
-                    <rect x="10" y="6" width="400" height="26" fill="#B91C1C" />
-                    <text x="57" y="24" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="12.5" font-weight="700">task_id</text>
-                    <text x="147" y="24" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="12.5" font-weight="700">tag_id</text>
-                    <text x="252" y="24" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="12.5" font-weight="700">task_title</text>
-                    <text x="361" y="24" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="12.5" font-weight="700">assigned_at</text>
-                    <rect x="10" y="32" width="400" height="36" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.8" />
-                    <line x1="104" y1="6" x2="104" y2="68" stroke="#FCA5A5" stroke-width="1.2" />
-                    <line x1="190" y1="6" x2="190" y2="68" stroke="#FCA5A5" stroke-width="1.2" />
-                    <line x1="313" y1="6" x2="313" y2="68" stroke="#FCA5A5" stroke-width="1.2" />
-                    <text x="57" y="55" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="13.5">1</text>
-                    <text x="147" y="55" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="13.5">2</text>
-                    <text x="252" y="55" text-anchor="middle" fill="#B91C1C" font-family="Nunito" font-size="13.5" font-weight="700" text-decoration="line-through">Fix login</text>
-                    <text x="361" y="55" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="13">10:00</text>
+                    <rect x="10" y="4" width="400" height="22" fill="#B91C1C" />
+                    <text x="55" y="19" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="12.5" font-weight="700">id (PK)</text>
+                    <text x="165" y="19" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="12.5" font-weight="700">title</text>
+                    <text x="320" y="19" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="12.5" font-weight="700">tag (PK)</text>
+                    <rect x="10" y="26" width="400" height="23" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5" />
+                    <rect x="10" y="49" width="400" height="23" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.5" />
+                    <line x1="100" y1="4" x2="100" y2="72" stroke="#FCA5A5" stroke-width="1.2" />
+                    <line x1="230" y1="4" x2="230" y2="72" stroke="#FCA5A5" stroke-width="1.2" />
+                    <text x="55" y="42" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="13">1</text>
+                    <text x="165" y="42" text-anchor="middle" fill="#B91C1C" font-family="Nunito" font-size="13.5" font-weight="700">Fix login</text>
+                    <text x="320" y="42" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="13">backend</text>
+                    <text x="55" y="65" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="13">1</text>
+                    <text x="165" y="65" text-anchor="middle" fill="#B91C1C" font-family="Nunito" font-size="13.5" font-weight="700">Fix login</text>
+                    <text x="320" y="65" text-anchor="middle" fill="#111111" font-family="JetBrains Mono" font-size="13">auth</text>
 
                     <!-- Mũi tên chuyển -->
-                    <line x1="210" y1="72" x2="210" y2="92" stroke="#0F766E" stroke-width="2.5" />
-                    <polygon points="205,88 215,88 210,96" fill="#0F766E" />
-                    <text x="222" y="88" fill="#0F766E" font-family="Nunito" font-size="12.5" font-weight="700">Tách task_title về bảng tasks</text>
+                    <line x1="210" y1="75" x2="210" y2="93" stroke="#0F766E" stroke-width="2.5" />
+                    <polygon points="205,89 215,89 210,97" fill="#0F766E" />
+                    <text x="220" y="90" fill="#0F766E" font-family="Nunito" font-size="12.5" font-weight="700">Tách task_tags để hết lặp</text>
 
                     <!-- Bảng chuẩn 2NF: 2 bảng tách rõ ràng -->
-                    <rect x="10" y="100" width="175" height="116" fill="#F0FDFA" stroke="#0F766E" stroke-width="2" />
-                    <rect x="10" y="100" width="175" height="30" fill="#0F766E" />
-                    <text x="97" y="120" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14.5" font-weight="700">tasks</text>
-                    <text x="24" y="154" fill="#111111" font-family="JetBrains Mono" font-size="13.5" font-weight="700">PK id</text>
-                    <text x="24" y="178" fill="#0F766E" font-family="JetBrains Mono" font-size="13.5" font-weight="700">title ("Fix login")</text>
-                    <text x="24" y="203" fill="#4A4A4A" font-family="Nunito" font-size="12">Chỉ theo task_id</text>
+                    <rect x="10" y="102" width="185" height="114" fill="#F0FDFA" stroke="#0F766E" stroke-width="2" />
+                    <rect x="10" y="102" width="185" height="28" fill="#0F766E" />
+                    <text x="102" y="121" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14.5" font-weight="700">tasks</text>
+                    <text x="24" y="152" fill="#111111" font-family="JetBrains Mono" font-size="13.5" font-weight="700">PK id = 1</text>
+                    <text x="24" y="176" fill="#0F766E" font-family="JetBrains Mono" font-size="13.5" font-weight="700">title = "Fix login"</text>
+                    <text x="24" y="200" fill="#4A4A4A" font-family="Nunito" font-size="12">1 dòng duy nhất</text>
 
-                    <rect x="200" y="100" width="210" height="116" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" />
-                    <rect x="200" y="100" width="210" height="30" fill="#0F766E" />
-                    <text x="305" y="120" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14.5" font-weight="700">task_tags</text>
-                    <text x="214" y="154" fill="#111111" font-family="JetBrains Mono" font-size="13" font-weight="700">PK (task_id, tag_id)</text>
-                    <text x="214" y="178" fill="#0F766E" font-family="JetBrains Mono" font-size="13.5" font-weight="700">assigned_at</text>
-                    <text x="214" y="203" fill="#4A4A4A" font-family="Nunito" font-size="12">Theo cả 2 khóa</text>
+                    <rect x="210" y="102" width="200" height="114" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" />
+                    <rect x="210" y="102" width="200" height="28" fill="#0F766E" />
+                    <text x="310" y="121" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="14.5" font-weight="700">task_tags</text>
+                    <text x="224" y="148" fill="#111111" font-family="JetBrains Mono" font-size="12.5" font-weight="700">PK (task_id, tag)</text>
+                    <text x="224" y="174" fill="#0F766E" font-family="JetBrains Mono" font-size="13.5" font-weight="700">(1, "backend")</text>
+                    <text x="224" y="198" fill="#0F766E" font-family="JetBrains Mono" font-size="13.5" font-weight="700">(1, "auth")</text>
                   </svg>
                 </div>
                 <ul class="bullet-list" style="gap: 4px">
